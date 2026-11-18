@@ -1,0 +1,22 @@
+import type { PropsWithChildren } from 'react';
+import { useEffect } from 'react';
+import { View } from 'react-native';
+import { vars } from 'nativewind';
+import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
+import { rgbChannels } from './tokens';
+import { useTheme } from './use-theme';
+
+export function ThemeProvider({ children }: PropsWithChildren) {
+  const tokens = useTheme();
+  const variables = vars(Object.fromEntries(
+    ['bg', 'surf', 'ink', 'mute', 'line', 'acc', 'accsoft', 'onacc'].map((key) => [
+      `--${key}`, rgbChannels(tokens[key as keyof Pick<typeof tokens, 'bg' | 'surf' | 'ink' | 'mute' | 'line' | 'acc' | 'accsoft' | 'onacc'>]),
+    ]),
+  ));
+  useEffect(() => { void SystemUI.setBackgroundColorAsync(tokens.bg).catch(() => undefined); }, [tokens.bg]);
+  return <View style={[{ flex: 1, backgroundColor: tokens.bg }, variables]}>
+    <StatusBar style={tokens.colorScheme === 'dark' ? 'light' : 'dark'} />
+    {children}
+  </View>;
+}
