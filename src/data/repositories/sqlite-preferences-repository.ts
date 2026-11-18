@@ -1,0 +1,25 @@
+import { z } from 'zod';
+import { database } from '../database/client';
+import { preferences } from '../database/schema';
+
+export const preferenceSchema = z.object({
+  theme: z.enum(['guitarra', 'piano', 'chelo']),
+  notation: z.enum(['american', 'latin']),
+});
+export type SavedPreferences = z.infer<typeof preferenceSchema>;
+
+export async function loadPreferences(): Promise<SavedPreferences | null> {
+  const rows = await database.select().from(preferences);
+  const result = preferenceSchema.safeParse(Object.fromEntries(rows.map((row) => [row.key, row.value])));
+  return result.success ? result.data : null;
+}
+
+export async function savePreferences(value: SavedPreferences): Promise<void> {
+  const validated = preferenceSchema.parse(value);
+  database.transaction((transaction) => {
+    for (const [key, value] of Object.entries(validated)) {
+      transaction.insert(preferences).values({ key, value })
+        .onConflictDoUpdate({ target: preferences.key, set: { value } }).run();
+    }
+  });
+}
