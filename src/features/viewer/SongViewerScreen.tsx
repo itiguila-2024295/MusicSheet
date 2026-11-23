@@ -1,13 +1,13 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Alert, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronLeft, Heart, SlidersHorizontal } from 'lucide-react-native';
+import { ChevronDown, ChevronLeft, ChevronUp, Heart, SlidersHorizontal } from 'lucide-react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { songRepository } from '@/data/repositories/sqlite-song-repository';
 import { getShapeKey } from '@/domain/music/capo';
 import { parseChordPro } from '@/domain/music/chordpro-parser';
 import { formatKey } from '@/domain/music/notation';
-import { transposeLines } from '@/domain/music/transpose';
+import { transposeSong } from '@/domain/music/transpose';
 import { IconButton } from '@/shared/components/IconButton';
 import { ScreenState } from '@/shared/components/ScreenState';
 import { useAppStore } from '@/state/app-store';
@@ -17,6 +17,7 @@ import { AutoScrollControls } from './AutoScrollControls';
 import { CapoStepper } from './CapoStepper';
 import { ChordLine } from './ChordLine';
 import { NotationToggle } from './NotationToggle';
+import { ModeToggle } from './ModeToggle';
 import { PianoKeySelector } from './PianoKeySelector';
 import { useAutoScroll } from './use-auto-scroll';
 import { useViewerSong } from './use-viewer-song';
@@ -35,10 +36,11 @@ export function SongViewerScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [savingFavorite, setSavingFavorite] = useState(false);
+  const [controlsVisible, setControlsVisible] = useState(true);
   const parsed = useMemo(() => parseChordPro(song?.chordPro ?? ''), [song?.chordPro]);
-  const lines = useMemo(() => song && key ? transposeLines(parsed.lines, {
+  const display = useMemo(() => song && key ? transposeSong(parsed.lines, {
     originalKey: song.originalKey, soundingKey: key, capoOffset: capo, notation,
-  }) : [], [parsed, song, key, capo, notation]);
+  }) : { lines: [], preservedChords: [] }, [parsed, song, key, capo, notation]);
   if (loading) return <ScreenState loading message="Abriendo canción…" />;
   if (failed) return <ScreenState message="No se pudo abrir la canción." onRetry={retry} />;
   if (!song || !key) return <ScreenState message="Esta canción ya no está en tu repertorio." onRetry={() => router.replace('/')} />;
@@ -56,13 +58,25 @@ export function SongViewerScreen() {
     <View className="flex-row items-center justify-between gap-2 px-[18px] pb-2 pt-[18px]">
       <IconButton label="Volver" onPress={() => router.canGoBack() ? router.back() : router.replace('/')}><ChevronLeft size={20} color={theme.ink} strokeWidth={1.8} /></IconButton>
       <Text className="flex-1 text-center font-newsreader-semibold text-[18px] text-ink">Tono {formatKey(key, notation)}{capo ? ` · cejilla ${capo}` : ''}</Text>
-      <IconButton label="Editar" onPress={() => Alert.alert('Editar canción', 'El editor estará disponible en la próxima etapa.')}><SlidersHorizontal size={20} color={theme.ink} strokeWidth={1.8} /></IconButton>
+      <IconButton label="Editar" onPress={() => router.push({ pathname: '/editor/[songId]', params: { songId: song.id } })}><SlidersHorizontal size={20} color={theme.ink} strokeWidth={1.8} /></IconButton>
     </View>
-    <View className="mx-[18px] rounded-[16px] border border-line bg-surf p-[10px]">
+    <Pressable accessibilityRole="button" accessibilityState={{ expanded: controlsVisible }}
+      accessibilityLabel={controlsVisible ? 'Ocultar controles de la canción' : 'Mostrar controles de la canción'}
+      onPress={() => setControlsVisible((visible) => !visible)}
+      className="mx-[18px] mb-2 min-h-[44px] flex-row items-center justify-end gap-[6px]">
+      <Text className="font-figtree-medium text-[13px] text-acc">{controlsVisible ? 'Ocultar controles' : 'Mostrar controles'}</Text>
+      {controlsVisible ? <ChevronUp size={18} color={theme.acc} strokeWidth={1.8} /> : <ChevronDown size={18} color={theme.acc} strokeWidth={1.8} />}
+    </Pressable>
+    {controlsVisible && <View className="mx-[18px] rounded-[16px] border border-line bg-surf p-[10px]">
       <PianoKeySelector />
+      <ModeToggle />
+      {(capo !== 0 || key.tonic !== song.originalKey.tonic || key.mode !== song.originalKey.mode) &&
+        <Pressable accessibilityRole="button" onPress={() => useAppStore.getState().openSong(song)} className="mt-2 self-start py-1">
+          <Text className="font-figtree-medium text-[12px] text-acc">Restaurar original</Text>
+        </Pressable>}
       <View className="mt-[9px] flex-row flex-wrap items-center justify-between gap-[6px]"><NotationToggle /><CapoStepper /></View>
       <AutoScrollControls />
-    </View>
+    </View>}
     <ScrollView ref={scrollRef} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: 14, paddingHorizontal: 18, paddingBottom: 110 + insets.bottom }}
       onLayout={(event) => scroll.setViewportHeight(event.nativeEvent.layout.height)}
       onContentSizeChange={(_, height) => scroll.setContentHeight(height)}
@@ -75,7 +89,11 @@ export function SongViewerScreen() {
         </IconButton>
       </View>
       <Text className="mb-3 font-figtree text-[12px] text-mute">{song.artist} · {capo ? `Tocar en ${formatKey(getShapeKey(key, capo), notation)} con cejilla ${capo}` : `Tono original ${formatKey(song.originalKey, notation)}`}</Text>
-      {lines.map((line, index) => <ChordLine key={index} line={line} />)}
+      {key.mode !== song.originalKey.mode && <View className="mb-3 rounded-[10px] bg-accsoft p-3" accessibilityLiveRegion="polite">
+        <Text className="font-figtree text-[12px] leading-[18px] text-ink">Adaptación a {key.mode === 'minor' ? 'menor natural' : 'mayor'}. La melodía puede necesitar ajustes. La canción original se conserva.</Text>
+        {display.preservedChords.length > 0 && <Text className="mt-1 font-figtree text-[12px] leading-[18px] text-mute">Estos acordes solo se transponen; revisa su armonía: {display.preservedChords.join(', ')}.</Text>}
+      </View>}
+      {display.lines.map((line, index) => <ChordLine key={index} line={line} />)}
     </ScrollView>
   </SafeAreaView>;
 }

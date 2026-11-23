@@ -13,6 +13,7 @@ export interface ViewerSlice {
   autoScrollPixelsPerSecond: number;
   openSong(song: Song): void;
   setSoundingKey(key: MusicalKey): void;
+  setMode(mode: MusicalKey['mode']): void;
   setCapoOffset(offset: CapoOffset): void;
   setNotation(notation: NotationSystem): void;
   setAutoScrollEnabled(enabled: boolean): void;
@@ -25,6 +26,7 @@ export const createViewerSlice: StateCreator<ViewerSlice, [], [], ViewerSlice> =
   autoScrollEnabled: false, autoScrollPixelsPerSecond: 1000 / 60,
   openSong: (song) => set({ songId: song.id, soundingKey: song.originalKey, capoOffset: 0, autoScrollEnabled: false }),
   setSoundingKey: (key) => { noteIndex(key.tonic); set({ soundingKey: key }); },
+  setMode: (mode) => set((state) => ({ soundingKey: state.soundingKey ? { ...state.soundingKey, mode } : null })),
   setCapoOffset: (offset) => set({ capoOffset: validateCapo(offset) }),
   setNotation: (notation) => set({ notation }),
   setAutoScrollEnabled: (enabled) => set({ autoScrollEnabled: enabled }),

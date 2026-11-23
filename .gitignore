@@ -3,8 +3,12 @@ node_modules/
 dist/
 coverage/
 outputs/
-android/
-ios/
+/android/
+/ios/
+/.cxx/
+modules/**/android/build/
+modules/**/android/.gradle/
+modules/**/ios/build/
 *.tsbuildinfo
 expo-env.d.ts
 .env*

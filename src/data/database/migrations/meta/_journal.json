@@ -15,6 +15,13 @@
       "when": 1794891609527,
       "tag": "0001_songs_fts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795309652581,
+      "tag": "0002_setlists",
+      "breakpoints": true
     }
   ]
 }

@@ -11,7 +11,10 @@ export function PianoKeySelector() {
   const key = useAppStore((state) => state.soundingKey);
   const theme = useTheme();
   const active = key ? noteIndex(key.tonic) : 7;
-  const select = (index: PitchClass) => useAppStore.getState().setSoundingKey({ tonic: spellNote(index, prefersFlats(index)), mode: key?.mode ?? 'major' });
+  const select = (index: PitchClass) => {
+    const state = useAppStore.getState();
+    state.setSoundingKey({ tonic: spellNote(index, prefersFlats(index)), mode: state.soundingKey?.mode ?? 'major' });
+  };
   return <View className="h-[54px] flex-row overflow-hidden rounded-[6px]" accessibilityLabel="Selector de tono">
     {whiteKeys.map((index) => <Pressable key={index} accessibilityRole="button" accessibilityLabel={`Tono ${spellNote(index, false)}`}
       accessibilityState={{ selected: active === index }} onPress={() => select(index)}

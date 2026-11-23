@@ -3,7 +3,9 @@ const expoConfig = require('eslint-config-expo/flat');
 
 module.exports = defineConfig([
   expoConfig,
-  { ignores: ['dist/**', '.expo/**', 'src/data/database/migrations/**'] },
+  { ignores: ['dist/**', '.expo/**', 'outputs/**', 'android/**', 'ios/**', '.cxx/**',
+    'modules/**/android/build/**', 'modules/**/android/.gradle/**', 'modules/**/ios/build/**',
+    'src/data/database/migrations/**'] },
   {
     files: ['**/*.ts', '**/*.tsx'],
     rules: { '@typescript-eslint/no-explicit-any': 'error' },

@@ -22,7 +22,7 @@ export function FloatingTabBar({ state, emitter, navigateToTab, blurTarget }: Bo
   const active = state.routes[state.index]?.name;
   const items = [
     { key: '(library)', label: 'Canciones', icon: Music, available: true },
-    { key: 'setlists', label: 'Setlists', icon: ListMusic, available: false },
+    { key: 'setlists', label: 'Setlists', icon: ListMusic, available: true },
     { key: 'scanner', label: 'Escáner', icon: Camera, available: false },
     { key: 'settings', label: 'Ajustes', icon: SlidersHorizontal, available: true },
   ];

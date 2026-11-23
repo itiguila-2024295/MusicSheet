@@ -9,6 +9,7 @@ export default function TabLayout() {
     screenLayout={({ children }) => <TabScene onFocus={setBlurTarget}>{children}</TabScene>}
     tabBar={(props) => <FloatingTabBar {...props} blurTarget={blurTarget} />}>
     <Tabs.Screen name="(library)" options={{ title: 'Canciones' }} />
+    <Tabs.Screen name="setlists" options={{ title: 'Setlists' }} />
     <Tabs.Screen name="settings" options={{ title: 'Ajustes' }} />
   </Tabs>;
 }

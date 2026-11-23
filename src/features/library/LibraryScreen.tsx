@@ -45,7 +45,7 @@ export function LibraryScreen() {
         ListEmptyComponent={<View className="flex-1 justify-center"><ScreenState message={text ? 'No encontramos canciones con esa búsqueda.' : filter === 'favorites' ? 'Aún no tienes canciones favoritas.' : filter === 'recent' ? 'Las canciones que abras aparecerán aquí.' : 'Tu repertorio está vacío.'} /></View>}
         renderItem={({ item }) => <SongRow song={item} onPress={() => router.push({ pathname: '/songs/[songId]', params: { songId: item.id } })} />} />}
     <Animated.View style={{ position: 'absolute', right: 18, bottom: Animated.add(fabBottom, insets.bottom) }}>
-      <Pressable accessibilityRole="button" onPress={() => Alert.alert('Nueva canción', 'El editor de canciones estará disponible en la próxima etapa.')}
+      <Pressable accessibilityRole="button" onPress={() => router.push('/editor/new')}
         className="flex-row items-center gap-2 rounded-[16px] bg-acc px-4 py-3">
         <Plus size={20} strokeWidth={1.8} color={theme.onacc} />
         <Text className="font-figtree-semibold text-[14px] text-onacc">Nueva canción</Text>

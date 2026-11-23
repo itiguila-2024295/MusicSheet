@@ -6,9 +6,11 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { rgbChannels } from './tokens';
 import { useTheme } from './use-theme';
+import type { ThemeTokens } from './types';
 
-export function ThemeProvider({ children }: PropsWithChildren) {
-  const tokens = useTheme();
+export function ThemeProvider({ children, override }: PropsWithChildren<{ override?: ThemeTokens }>) {
+  const selected = useTheme();
+  const tokens = override ?? selected;
   const variables = vars(Object.fromEntries(
     ['bg', 'surf', 'ink', 'mute', 'line', 'acc', 'accsoft', 'onacc'].map((key) => [
       `--${key}`, rgbChannels(tokens[key as keyof Pick<typeof tokens, 'bg' | 'surf' | 'ink' | 'mute' | 'line' | 'acc' | 'accsoft' | 'onacc'>]),
