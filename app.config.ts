@@ -6,9 +6,9 @@ const config: ExpoConfig = {
   version: '0.1.0',
   scheme: 'cancionero',
   userInterfaceStyle: 'automatic',
-  plugins: ['expo-secure-store', ['expo-camera', { cameraPermission: 'Permite fotografiar hojas de canciones.', recordAudioAndroid: false }], ['expo-image-picker', { photosPermission: 'Permite seleccionar hojas de canciones.', microphonePermission: false }], 'expo-router', 'expo-font', 'expo-status-bar', 'expo-splash-screen', 'expo-screen-orientation', 'expo-sharing', './plugins/with-short-cmake-paths', ['expo-sqlite', { enableFTS: true }]],
+  plugins: [['expo-audio', { microphonePermission: 'Permite escuchar las letras del setlist sin conexión.', enableBackgroundRecording: false, enableBackgroundPlayback: false }], 'expo-secure-store', ['expo-camera', { cameraPermission: 'Permite fotografiar hojas de canciones.', recordAudioAndroid: false }], ['expo-image-picker', { photosPermission: 'Permite seleccionar hojas de canciones.', microphonePermission: 'Permite escuchar las letras del setlist sin conexión.' }], 'expo-router', 'expo-font', 'expo-status-bar', 'expo-splash-screen', 'expo-screen-orientation', 'expo-sharing', './plugins/with-short-cmake-paths', ['expo-sqlite', { enableFTS: true }]],
   experiments: { typedRoutes: true },
-  ios: { supportsTablet: true, requireFullScreen: true },
-  android: { package: 'com.cancionero.app' },
+  ios: { supportsTablet: true, requireFullScreen: true, infoPlist: { NSMicrophoneUsageDescription: 'Permite escuchar las letras del setlist sin conexión para cambiar de canción.' } },
+  android: { package: 'com.cancionero.app', permissions: ['android.permission.RECORD_AUDIO'] },
 };
 export default config;

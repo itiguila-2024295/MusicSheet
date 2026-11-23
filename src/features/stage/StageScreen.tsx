@@ -12,6 +12,7 @@ import { useAppStore } from '@/state/app-store';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import { stageTokens } from '@/theme/stage-tokens';
 import { ChordLine } from '../viewer/ChordLine';
+import { VoiceDock, cancelVoiceTransition } from './VoiceDock';
 import { useStageLifecycle } from './use-stage-lifecycle';
 
 export function StageScreen() {
@@ -56,6 +57,7 @@ function StageContent({ error }: { error: boolean }) {
   useFocusEffect(useCallback(() => {
     if (!foreground) return;
     return subscribeToPedal((action) => {
+      cancelVoiceTransition();
       const state = useAppStore.getState();
       if (action === 'next') { state.nextSong(); return; }
       if (action === 'previous') { state.previousSong(); return; }
@@ -93,12 +95,13 @@ function StageContent({ error }: { error: boolean }) {
         {display.lines.map((line, lineIndex) => <ChordLine key={lineIndex} line={line} isStageMode />)}
       </ScrollView>}
     <View className="mx-[14px] mb-[14px] gap-3 rounded-[18px] border border-line bg-surf px-[14px] py-3">
+      <VoiceDock />
       <Text className="font-figtree text-[13px] text-mute">{next ? 'Siguiente canción' : 'Fin del setlist'}</Text>
       <Text className="font-figtree-semibold text-[16px] text-ink">{next?.song.title ?? 'Has llegado a la última canción'}</Text>
       <View className="h-[3px] overflow-hidden rounded-sm bg-line"><View style={{ width: session ? `${(index + 1) / session.entries.length * 100}%` : '0%' }} className="h-full bg-acc" /></View>
       <View className="flex-row gap-2">
-        {button('Anterior', () => useAppStore.getState().previousSong(), index <= 0)}
-        {button('Siguiente', () => useAppStore.getState().nextSong(), !next)}
+        {button('Anterior', () => { cancelVoiceTransition(); useAppStore.getState().previousSong(); }, index <= 0)}
+        {button('Siguiente', () => { cancelVoiceTransition(); useAppStore.getState().nextSong(); }, !next)}
       </View>
       <Text className="font-figtree text-[11px] text-mute">{pedalFailed ? 'No se pudo activar el pedal. Usa los botones.' : nativePedalAvailable ? 'Pedal: ↑↓ / Page Up/Down para páginas; ←→ / multimedia para canciones.' : 'Pedal disponible en una compilación de desarrollo.'}{orientationFailed ? ' No se pudo bloquear la orientación.' : ''}</Text>
     </View>

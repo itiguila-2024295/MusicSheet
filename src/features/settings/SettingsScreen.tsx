@@ -5,7 +5,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore } from '@/state/app-store';
 import { ThemeSelector } from './ThemeSelector';
 import { NotationToggle } from '../viewer/NotationToggle';
+import { VoiceModelControls } from './VoiceModelControls';
 import { BackupControls } from './BackupControls';
+import Constants from 'expo-constants';
 
 export function SettingsScreen() {
   useFocusEffect(useCallback(() => { useAppStore.getState().setTabBarCollapsed(false); }, []));
@@ -16,8 +18,9 @@ export function SettingsScreen() {
       <ThemeSelector />
       <Text className="mb-3 mt-8 font-figtree-semibold text-[15px] text-ink">Notación musical</Text>
       <NotationToggle />
-      <BackupControls />
+      <VoiceModelControls /><BackupControls />
       <Text className="mt-8 font-figtree text-[13px] leading-5 text-mute">Tu repertorio y tus preferencias se guardan en este dispositivo y están disponibles sin conexión.</Text>
+      <Text className="mt-6 text-center font-figtree text-[12px] text-mute">Versión {Constants.expoConfig?.version ?? '0.1.0'}</Text>
     </ScrollView>
   </SafeAreaView>;
 }
