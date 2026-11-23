@@ -15,9 +15,14 @@ lyrics are demonstration content.
 
 Stage 2 adds tactile ChordPro editing, setlists with independent per-item keys
 and capo offsets, OLED Stage Mode, keyboard/media pedal navigation, and validated
-portable JSON backup import/export. Camera scanning and offline voice recognition
-remain assigned to Stages 3 and 4. The scanner navigation affordance explains
-its availability without creating a premature feature screen.
+portable JSON backup import/export.
+
+Stage 3 adds camera/gallery batches (maximum five images), local compression,
+two-worker Gemini 3.5 Flash-Lite processing and sequential editor review. Configure
+the Gemini credential in the scanner; SecureStore keeps it on the device.
+Only explicit processing uploads photos, and only editor confirmation saves a
+song. See [scanner validation](docs/stage-3-validation.md) for setup and testing
+boundaries. Offline voice recognition remains assigned to Stage 4.
 
 ## Development
 
