@@ -22,7 +22,14 @@ two-worker Gemini 3.5 Flash-Lite processing and sequential editor review. Config
 the Gemini credential in the scanner; SecureStore keeps it on the device.
 Only explicit processing uploads photos, and only editor confirmation saves a
 song. See [scanner validation](docs/stage-3-validation.md) for setup and testing
-boundaries. Offline voice recognition remains assigned to Stage 4.
+boundaries.
+
+Stage 4 adds local Whisper listening in Stage Mode. Download the multilingual
+voice model once from Settings and explicitly enable listening in the stage
+dock. Two independent lyric matches can propose the next song, followed by a
+cancelable three-second countdown. Audio is processed in memory on the device.
+See [offline listening](docs/stage-4-validation.md) for native setup, detection
+limits, latency and device verification requirements.
 
 ## Development
 
