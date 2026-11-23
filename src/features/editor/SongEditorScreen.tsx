@@ -1,3 +1,4 @@
+import { useScannerStore } from '@/features/scanner/scanner-store';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
@@ -13,7 +14,7 @@ import { useTheme } from '@/theme/use-theme';
 import { TactileLyricsEditor } from './TactileLyricsEditor';
 
 export function SongEditorScreen() {
-  const { songId } = useLocalSearchParams<{ songId?: string }>();
+  const { songId, scanId } = useLocalSearchParams<{ songId?: string; scanId?: string }>();
   const [song, setSong] = useState<Song | null>(null);
   const [ready, setReady] = useState(!songId);
   const [failed, setFailed] = useState(false);
@@ -27,11 +28,12 @@ export function SongEditorScreen() {
   }, [songId]);
   if (failed) return <ScreenState message="No se pudo abrir la canción para editarla." />;
   if (!ready) return <ScreenState loading message="Abriendo editor…" />;
-  return <EditorForm key={song?.id ?? 'new'} song={song} />;
+  return <EditorForm key={song?.id ?? scanId ?? 'new'} song={song} scanId={scanId} />;
 }
 
-function EditorForm({ song }: { song: Song | null }) {
-  const initial: SongDraft = song ?? { title: '', artist: '', chordPro: '', originalKey: { tonic: 'C', mode: 'major' } };
+function EditorForm({ song, scanId }: { song: Song | null; scanId: string | undefined }) {
+ const scanned = useScannerStore((state) => state.items.find((item) => item.id === scanId));
+  const initial: SongDraft = song ?? scanned?.draft ?? { title: '', artist: '', chordPro: '', originalKey: { tonic: 'C', mode: 'major' } };
   const [draft, setDraft] = useState<SongDraft>(initial);
   const [saving, setSaving] = useState(false);
   const saveLock = useRef(false);
@@ -49,6 +51,10 @@ function EditorForm({ song }: { song: Song | null }) {
   });
   const save = async () => {
     if (saveLock.current) return;
+    if (scanId && useScannerStore.getState().items.find((item) => item.status === 'review')?.id !== scanId) {
+      Alert.alert('Borrador no disponible', 'Regresa al escáner para revisar la siguiente foto.');
+      return;
+    }
     const validated = songDraftSchema.safeParse(draft);
     if (!validated.success) { Alert.alert('Revisa la canción', 'Escribe un título y revisa los campos de la canción.'); return; }
     const issue = parseChordPro(draft.chordPro).issues[0];
@@ -57,9 +63,10 @@ function EditorForm({ song }: { song: Song | null }) {
     setSaving(true);
     try {
       const saved = song ? await songRepository.update(song.id, validated.data) : await songRepository.create(validated.data);
+      if (scanId) useScannerStore.getState().update(scanId, { status: 'saved' });
       setDiscarded(true);
       disablePrevention();
-      if (song && router.canGoBack()) router.back();
+      if ((song || scanId) && router.canGoBack()) router.back();
       else router.replace({ pathname: '/songs/[songId]', params: { songId: saved.id } });
     } catch { Alert.alert('No se pudo guardar', 'Tus cambios siguen en el editor. Inténtalo de nuevo.'); saveLock.current = false; setSaving(false); }
   };

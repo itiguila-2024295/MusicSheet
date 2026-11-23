@@ -23,7 +23,7 @@ export function FloatingTabBar({ state, emitter, navigateToTab, blurTarget }: Bo
   const items = [
     { key: '(library)', label: 'Canciones', icon: Music, available: true },
     { key: 'setlists', label: 'Setlists', icon: ListMusic, available: true },
-    { key: 'scanner', label: 'Escáner', icon: Camera, available: false },
+    { key: 'scanner', label: 'Escáner', icon: Camera, available: true },
     { key: 'settings', label: 'Ajustes', icon: SlidersHorizontal, available: true },
   ];
   return <Animated.View style={{ position: 'absolute', bottom: insets.bottom + 14,

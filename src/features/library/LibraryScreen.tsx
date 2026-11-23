@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Animated, FlatList, Pressable, Text, View, useAnimatedValue } from 'react-native';
+import { Animated, FlatList, Pressable, Text, View, useAnimatedValue } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Camera, Plus } from 'lucide-react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -32,7 +32,7 @@ export function LibraryScreen() {
   return <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-bg">
     <View className="flex-row items-center justify-between px-[18px] pb-2 pt-[18px]">
       <Text accessibilityRole="header" className="font-newsreader-semibold text-[24px] text-ink">Mis canciones</Text>
-      <IconButton label="Escanear hoja" onPress={() => Alert.alert('Escáner', 'El escáner estará disponible en una próxima etapa.')}>
+      <IconButton label="Escanear hoja" onPress={() => router.push('/scanner')}>
         <Camera size={20} strokeWidth={1.8} color={theme.ink} />
       </IconButton>
     </View>
