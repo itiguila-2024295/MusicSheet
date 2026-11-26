@@ -1,7 +1,9 @@
 # Standalone Android test APK
 
-The ARM64 release APK includes the Hermes JavaScript bundle and runs without
-Metro, Expo Go or a development server. It targets modern 64-bit Android phones.
+The universal ARM release APK includes both `armeabi-v7a` (32-bit) and
+`arm64-v8a` (64-bit), along with the Hermes JavaScript bundle. It runs without
+Metro, Expo Go or a development server and supports tablets with a 32-bit
+Android operating system as well as 64-bit phones. Android 7.0 or newer is required.
 The app version is defined in `app.config.ts` and shown at the bottom of Settings.
 
 Build from the repository root using PowerShell, Android SDK and a compatible JDK:
@@ -11,7 +13,7 @@ npm ci
 npx expo prebuild --platform android --no-install
 Push-Location android
 try {
-  .\gradlew.bat :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --max-workers=2 --console=plain
+  .\gradlew.bat :app:assembleRelease '-PreactNativeArchitectures=armeabi-v7a,arm64-v8a' --max-workers=2 --console=plain
   if ($LASTEXITCODE -ne 0) { throw 'Android build failed' }
 } finally { Pop-Location }
 ```

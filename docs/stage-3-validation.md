@@ -13,9 +13,9 @@ to a maximum dimension of 1800 pixels and encoded as JPEG at quality 0.8 before
 upload. The compressed payload is bounded to 8 MiB per image. Only two jobs run
 at once, including compression. Intermediate compressed images are deleted.
 
-Users enter their Gemini key in the scanner. It is stored exclusively using
+Users enter their Gemini key in Settings. It is stored exclusively using
 Expo SecureStore; no environment variable or bundled credential is used. Key
-deletion is available on the same screen. Processing explicitly sends images
+deletion is available in Settings. Processing explicitly sends images
 to Google's Gemini 3.5 Flash-Lite endpoint and requires connectivity. Reading saved
 songs remains offline. No automatic retries incur unexpected extra requests.
 

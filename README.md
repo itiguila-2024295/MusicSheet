@@ -19,7 +19,7 @@ portable JSON backup import/export.
 
 Stage 3 adds camera/gallery batches (maximum five images), local compression,
 two-worker Gemini 3.5 Flash-Lite processing and sequential editor review. Configure
-the Gemini credential in the scanner; SecureStore keeps it on the device.
+the Gemini credential in Settings; SecureStore keeps it on the device.
 Only explicit processing uploads photos, and only editor confirmation saves a
 song. See [scanner validation](docs/stage-3-validation.md) for setup and testing
 boundaries.
@@ -30,6 +30,11 @@ dock. Two independent lyric matches can propose the next song, followed by a
 cancelable three-second countdown. Audio is processed in memory on the device.
 See [offline listening](docs/stage-4-validation.md) for native setup, detection
 limits, latency and device verification requirements.
+
+Recent enhancements add temporary live key controls, unplanned session songs,
+independent saved reading sizes, song-only JSON transfer with duplicate review,
+and paginated PDF/PNG sharing. Voice work is currently paused. See
+[sharing and live controls](docs/repertoire-sharing-and-live-controls.md).
 
 ## Development
 
@@ -103,9 +108,10 @@ Pair a keyboard-compatible Bluetooth pedal through the operating system:
   and pedal mode; actual hardware must be verified on each target platform.
 
 Settings can export the complete song/setlist graph as versioned JSON. Imports
-validate all references, IDs, positions and ranges before one transaction, use
-fresh IDs, and append copies without replacing existing songs. Reimporting a
-backup intentionally creates duplicates. Files are limited to 25 MiB for import.
+validate all references, IDs, positions and ranges before one transaction.
+Each backup reviews repeated songs before saving and reuses retained songs in the
+imported setlists. Setlists are still added as new copies. Files are limited to
+25 MiB for import.
 Credentials and transient live sessions are never included in backups.
 
 ```sh
