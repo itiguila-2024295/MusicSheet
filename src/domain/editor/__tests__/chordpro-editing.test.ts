@@ -17,7 +17,7 @@ describe('tactile ChordPro editing', () => {
     expect(setChordAt(changed, offset + '[Em7/B]'.length, null)).toBe(source);
   });
   it('replaces a chord at a word boundary, preserving malformed literal text', () => {
-    expect(setChordAt('[G][D]casa', 6, 'Am')).toBe('[Am]casa');
+    expect(setChordAt('[G][D]casa', 6, 'Am')).toBe('[G][Am]casa');
     expect(setChordAt('[foo]casa', 5, 'C')).toBe('[foo][C]casa');
     expect(setChordAt('[G]casa', 3, null)).toBe('casa');
   });

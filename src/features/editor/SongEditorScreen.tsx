@@ -12,6 +12,7 @@ import { ActionButton } from '@/shared/components/ActionButton';
 import { KeySettings } from '@/shared/components/KeySettings';
 import { useTheme } from '@/theme/use-theme';
 import { TactileLyricsEditor } from './TactileLyricsEditor';
+import { ScanPhotoReference } from '../scanner/ScanPhotoReference';
 
 export function SongEditorScreen() {
   const { songId, scanId } = useLocalSearchParams<{ songId?: string; scanId?: string }>();
@@ -89,6 +90,8 @@ function EditorForm({ song, scanId }: { song: Song | null; scanId: string | unde
       <ActionButton label={saving ? 'Guardando…' : 'Guardar'} disabled={saving} onPress={() => { void save(); }} />
     </View>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 18, paddingBottom: 50 }}>
+      {scanned && <ScanPhotoReference uri={scanned.uri} width={scanned.width} height={scanned.height} />}
+      {scanned?.warnings?.map((warning, index) => <Text key={index} className="mb-2 font-figtree text-acc">Revisar: {warning}</Text>)}
       <Text className="mb-2 font-figtree-medium text-ink">Título</Text>
       <TextInput accessibilityLabel="Título" value={draft.title} maxLength={300} placeholder="Nombre de la canción" placeholderTextColor={theme.mute}
         editable={!saving} onChangeText={(title) => setDraft((value) => ({ ...value, title }))} className="mb-4 rounded-xl border border-line bg-surf p-3 font-figtree text-ink" />

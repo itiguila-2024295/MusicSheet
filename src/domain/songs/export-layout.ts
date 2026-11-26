@@ -1,6 +1,7 @@
 import type { ParsedChordLine } from '../music/types';
+import { chordLabel } from '../music/chord-annotations';
 
-export interface ExportSong { title: string; artist: string; keyLabel: string; lines: readonly ParsedChordLine[] }
+export interface ExportSong { title: string; artist: string; keyLabel: string; lines: readonly ParsedChordLine[]; showBeats?: boolean }
 export interface ExportRow { text: string; chord: string; kind: 'title' | 'meta' | 'section' | 'lyric' }
 export interface ExportPage { songTitle: string; rows: readonly ExportRow[] }
 export const PAGE_WIDTH = 595;
@@ -21,15 +22,20 @@ export function exportRows(song: ExportSong, columns: number): ExportRow[] {
   add(song.title, 'title'); if (song.artist) add(song.artist, 'meta'); add(song.keyLabel, 'meta'); add('', 'meta');
   song.lines.forEach((line) => {
     if (line.type === 'section') { add(line.sectionTitle, 'section'); return; }
-    let lyric = ''; let chord = '';
-    const flush = () => { push({ text: lyric.trimEnd(), chord: chord.trimEnd(), kind: 'lyric' }); lyric = ''; chord = ''; };
+    const prefix = line.repeatDepth ? '│ ' : '';
+    let lyric = prefix; let chord = prefix;
+    const flush = () => { push({ text: lyric.trimEnd(), chord: chord.trimEnd(), kind: 'lyric' }); lyric = prefix; chord = prefix; };
     line.segments.forEach((segment) => {
       const words = segment.lyric.match(/\S+\s*|\s+/gu) ?? [''];
       words.forEach((word, index) => {
         const fragments = wrap(word, columns);
         fragments.forEach((fragment, fragmentIndex) => {
-          const marker = index === 0 && fragmentIndex === 0 ? segment.chord ?? '' : '';
-          const width = Math.max(fragment.length, marker.length);
+          let marker = index === 0 && fragmentIndex === 0 ? chordLabel(segment, song.showBeats) : '';
+          if (marker.length > columns) {
+            if (lyric || chord) flush();
+            wrap(marker, columns).forEach((part) => push({ text: '', chord: part, kind: 'lyric' })); marker = '';
+          }
+          const width = Math.max(fragment.length, marker.length + (marker && !segment.lyric.trim() ? 2 : 0));
           if (lyric.length + width > columns && lyric.length) flush();
           chord += marker.padEnd(width); lyric += fragment.padEnd(width);
           if (fragmentIndex < fragments.length - 1) flush();

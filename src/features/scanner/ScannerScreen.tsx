@@ -39,9 +39,9 @@ export function ScannerScreen() {
     await processBatch(useScannerStore.getState().items.filter((item) => item.status === 'pending' || item.status === 'error'), async (item) => {
       if (abort.signal.aborted) return;
       const update = useScannerStore.getState().update;
-      update(item.id, { status: 'processing', error: undefined });
+      update(item.id, { status: 'processing', error: undefined, warnings: undefined });
       const timeout = setTimeout(() => abort.abort(), 120000);
-      try { const draft = await scanImage(item.uri, item.width, item.height, credential, abort.signal); update(item.id, { status: 'review', draft }); }
+      try { const draft = await scanImage(item.uri, item.width, item.height, credential, abort.signal); update(item.id, { status: 'review', draft, warnings: draft.warnings }); }
       catch (error) { update(item.id, { status: 'error', error: abort.signal.aborted ? 'Procesamiento cancelado o tiempo agotado.' : error instanceof Error && !error.message.includes('JSON') && !(error instanceof SyntaxError) && error.name !== 'ZodError' ? error.message : 'Respuesta no válida. Reintenta.' }); }
       finally { clearTimeout(timeout); }
     });
@@ -56,6 +56,10 @@ export function ScannerScreen() {
       const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, selectionLimit: 5 - items.length });
       if (!result.canceled) add(result.assets);
     }); }} />
+    <View className="mt-3"><ActionButton label="Elegir una foto y recortar" secondary disabled={busy || items.length >= 5} onPress={() => { void action(async () => {
+      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, quality: 1 });
+      if (!result.canceled) add(result.assets);
+    }); }} /></View>
     <View className="my-3"><ActionButton label="Tomar foto" secondary disabled={busy || items.length >= 5} onPress={() => { void action(async () => { if (permission?.granted || (await requestPermission()).granted) { setReady(false); setCamera(true); } else Alert.alert('Permiso de cámara', 'Activa el permiso de cámara en los ajustes del dispositivo.'); }); }} /></View>
     <ActionButton label="Procesar / reintentar" disabled={busy || !items.some((item) => ['pending', 'error'].includes(item.status))} onPress={() => { void action(process); }} />
     {busy && <ActionButton label="Cancelar procesamiento" secondary onPress={() => controller.current?.abort()} />}
@@ -63,13 +67,14 @@ export function ScannerScreen() {
       <Image source={{ uri: item.uri }} style={{ width: 80, height: 100 }} accessibilityLabel={`Foto ${index + 1}`} />
       <Text className="my-2 font-figtree text-ink">Foto {index + 1} · {labels[item.status]}</Text>
       {item.error && <Text className="font-figtree text-mute">{item.error}</Text>}
+      {item.warnings?.map((warning, warningIndex) => <Text key={warningIndex} className="font-figtree text-acc">Revisar: {warning}</Text>)}
       {item === review && !busy && <ActionButton label="Revisar en el editor" onPress={() => router.push({ pathname: '/editor/new', params: { scanId: item.id } })} />}
       {!busy && item.status !== 'saved' && <ActionButton label="Descartar" secondary onPress={() => useScannerStore.getState().update(item.id, { status: 'discarded', draft: undefined })} />}
     </View>)}
     <View className="mt-5"><ActionButton label="Vaciar lote" secondary disabled={busy || !items.length} onPress={() => Alert.alert('Vaciar lote', 'Se descartarán las fotos y los borradores sin guardar.', [{ text: 'Cancelar' }, { text: 'Vaciar', style: 'destructive', onPress: () => useScannerStore.setState({ items: [] }) }])} /></View>
   </ScrollView><Modal visible={camera && focused} onRequestClose={() => setCamera(false)}>
     <SafeAreaView className="flex-1 bg-bg">{camera && focused && <CameraView ref={cameraRef} style={{ flex: 1 }} onCameraReady={() => setReady(true)} />}
-      <ActionButton label="Capturar foto" disabled={!ready || busy} onPress={() => { void action(async () => { const photo = await cameraRef.current?.takePictureAsync({ quality: 0.8 }); if (photo) { add([photo]); setCamera(false); } }); }} />
+      <ActionButton label="Capturar foto" disabled={!ready || busy} onPress={() => { void action(async () => { const photo = await cameraRef.current?.takePictureAsync({ quality: 1 }); if (photo) { add([photo]); setCamera(false); } }); }} />
       <ActionButton label="Volver" secondary onPress={() => setCamera(false)} />
     </SafeAreaView></Modal></SafeAreaView>;
 }

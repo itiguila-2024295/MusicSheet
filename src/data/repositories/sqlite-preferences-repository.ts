@@ -7,6 +7,7 @@ export const preferenceSchema = z.object({
   notation: z.enum(['american', 'latin']),
   viewerZoom: z.coerce.number().min(0.65).max(2).catch(1),
   stageZoom: z.coerce.number().min(0.65).max(2).catch(1),
+  showBeats: z.preprocess((value) => value === true || value === 'true', z.boolean()).default(false),
 });
 export type SavedPreferences = z.infer<typeof preferenceSchema>;
 
@@ -16,7 +17,7 @@ export async function loadPreferences(): Promise<SavedPreferences | null> {
   return result.success ? result.data : null;
 }
 
-export async function savePreferences(value: SavedPreferences): Promise<void> {
+export async function savePreferences(value: Omit<SavedPreferences, 'showBeats'> & { showBeats?: boolean }): Promise<void> {
   const validated = preferenceSchema.parse(value);
   database.transaction((transaction) => {
     for (const [key, value] of Object.entries(validated)) {

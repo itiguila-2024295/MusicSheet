@@ -8,4 +8,5 @@ export interface BatchScanItem {
   status: 'pending' | 'processing' | 'review' | 'saved' | 'discarded' | 'error';
   draft?: SongDraft | undefined;
   error?: string | undefined;
+  warnings?: readonly string[] | undefined;
 }

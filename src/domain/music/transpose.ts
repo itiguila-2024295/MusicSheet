@@ -15,17 +15,21 @@ export function transposeSong(lines: readonly ParsedChordLine[], context: Transp
   const note = (root: string) => formatNote(delta === 0 ? root : spellNote(noteIndex(root) + delta, flats), context.notation);
   const formatChord = (chord: NonNullable<ReturnType<typeof parseChord>>, formatter: (root: string) => string) =>
     formatter(chord.root) + chord.suffix + (chord.bass ? '/' + formatter(chord.bass) : '');
+  const convert = (symbol: string): string => {
+    const chord = parseChord(symbol);
+    if (!chord) return symbol;
+    if (modeChanged) {
+      const adaptation = adaptChordMode(chord, context.originalKey, shape);
+      if (adaptation.adapted) return formatChord(adaptation.chord, (root) => formatNote(root, context.notation));
+      preservedChords.add(symbol);
+    }
+    return formatChord(chord, note);
+  };
   const output = lines.map((line): ParsedChordLine => line.type === 'section' ? line : {
-    type: 'lyric',
+    ...line,
     segments: line.segments.map((segment) => {
-      const chord = segment.chord === null ? null : parseChord(segment.chord);
-      if (!chord) return segment;
-      if (modeChanged) {
-        const adaptation = adaptChordMode(chord, context.originalKey, shape);
-        if (adaptation.adapted) return { ...segment, chord: formatChord(adaptation.chord, (root) => formatNote(root, context.notation)) };
-        preservedChords.add(segment.chord!);
-      }
-      return { ...segment, chord: formatChord(chord, note) };
+      return { ...segment, chord: segment.chord === null ? null : convert(segment.chord),
+        ...(segment.alternative ? { alternative: convert(segment.alternative) } : {}) };
     }),
   });
   return { lines: output, preservedChords: [...preservedChords] };

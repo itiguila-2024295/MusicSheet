@@ -23,17 +23,18 @@ export function SongShareModal({ songs, current, onClose, embedded = false, onBu
   const pageRef = useRef<ComponentRef<typeof View>>(null); const renderedIndex = useRef(-1);
   const layoutWaiter = useRef<(() => void) | null>(null); const mounted = useRef(true);
   const notation = useAppStore((state) => state.notation); const { width } = useWindowDimensions();
+  const showBeats = useAppStore((state) => state.showBeats);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; layoutWaiter.current?.(); }; }, []);
   const layout = useMemo(() => {
     try {
       return { pages: paginateSongs(songs.map((song) => {
         const key = shownTone && current ? current.key : song.originalKey;
         const capo = shownTone && current ? current.capo : 0;
-        return { title: song.title, artist: song.artist, keyLabel: `Tono ${formatKey(key, notation)} · cejilla ${capo}`,
+        return { title: song.title, artist: song.artist, showBeats, keyLabel: `Tono ${formatKey(key, notation)} · cejilla ${capo}`,
           lines: transposeSong(parseChordPro(song.chordPro).lines, { originalKey: song.originalKey, soundingKey: key, capoOffset: capo, notation }).lines };
       }), fontSize), error: false };
     } catch { return { pages: [], error: true }; }
-  }, [songs, current, shownTone, notation, fontSize]);
+  }, [songs, current, shownTone, notation, fontSize, showBeats]);
   const activeIndex = Math.min(index, Math.max(0, layout.pages.length - 1));
   const page = layout.pages[activeIndex]; const scale = Math.min(1, (width - 36) / PAGE_WIDTH);
   const run = async (work: () => Promise<void>) => {

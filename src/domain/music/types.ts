@@ -12,11 +12,15 @@ export interface MusicalKey {
 export interface ChordSegment {
   readonly chord: string | null;
   readonly lyric: string;
+  readonly beats?: number;
+  readonly hits?: number;
+  readonly annotation?: string;
+  readonly alternative?: string;
 }
 
 export type ParsedChordLine =
-  | { readonly type: 'section'; readonly sectionTitle: string; readonly segments: readonly [] }
-  | { readonly type: 'lyric'; readonly segments: readonly ChordSegment[] };
+  | { readonly type: 'section'; readonly sectionTitle: string; readonly segments: readonly []; readonly repeatDepth?: number }
+  | { readonly type: 'lyric'; readonly segments: readonly ChordSegment[]; readonly repeatDepth?: number };
 
 export type ParsedLine = ParsedChordLine;
 
