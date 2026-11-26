@@ -36,6 +36,13 @@ independent saved reading sizes, song-only JSON transfer with duplicate review,
 and paginated PDF/PNG sharing. Voice work is currently paused. See
 [sharing and live controls](docs/repertoire-sharing-and-live-controls.md).
 
+Version 0.3 adds instrumental sequences, bounded repeat blocks, optional beat
+durations, strike counts, playing directions and alternative chords. Tactile
+tools insert headings, edit/reorder standalone chords and move chord anchors.
+Structured scanner drafts validate exact lyric anchors and expose review
+warnings with an enlarged source-photo reference. See
+[musical annotations and scanning](docs/musical-annotations-and-scanning.md).
+
 ## Development
 
 Use Node.js 24 LTS and npm. The lockfile pins the dependency graph. Expo's native

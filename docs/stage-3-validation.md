@@ -9,7 +9,7 @@ the exact request endpoint; live project access still requires device testing.
 The scanner tab and library camera shortcut support batches of up to five
 images. Gallery selection has a native selection limit and a second application
 guard; camera capture is unavailable when the batch is full. Images are resized
-to a maximum dimension of 1800 pixels and encoded as JPEG at quality 0.8 before
+to a maximum dimension of 2600 pixels and encoded as JPEG at quality 0.92 before
 upload. The compressed payload is bounded to 8 MiB per image. Only two jobs run
 at once, including compression. Intermediate compressed images are deleted.
 
