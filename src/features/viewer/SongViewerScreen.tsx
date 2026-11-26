@@ -1,3 +1,5 @@
+import { SongShareModal } from '../sharing/SongShareModal';
+import { ActionButton } from '@/shared/components/ActionButton';
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -8,6 +10,7 @@ import { getShapeKey } from '@/domain/music/capo';
 import { parseChordPro } from '@/domain/music/chordpro-parser';
 import { formatKey } from '@/domain/music/notation';
 import { transposeSong } from '@/domain/music/transpose';
+import { ReadingSizeControls } from '@/shared/components/ReadingSizeControls';
 import { IconButton } from '@/shared/components/IconButton';
 import { ScreenState } from '@/shared/components/ScreenState';
 import { useAppStore } from '@/state/app-store';
@@ -27,6 +30,7 @@ export function SongViewerScreen() {
   const id = typeof params.songId === 'string' ? params.songId : undefined;
   const { song, setSong, loading, failed, retry } = useViewerSong(id);
   const key = useAppStore((state) => state.soundingKey);
+  const zoom = useAppStore((state) => state.viewerZoom);
   const capo = useAppStore((state) => state.capoOffset);
   const notation = useAppStore((state) => state.notation);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -35,6 +39,7 @@ export function SongViewerScreen() {
   const router = useRouter();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const [sharing, setSharing] = useState(false);
   const [savingFavorite, setSavingFavorite] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   const parsed = useMemo(() => parseChordPro(song?.chordPro ?? ''), [song?.chordPro]);
@@ -75,7 +80,7 @@ export function SongViewerScreen() {
           <Text className="font-figtree-medium text-[12px] text-acc">Restaurar original</Text>
         </Pressable>}
       <View className="mt-[9px] flex-row flex-wrap items-center justify-between gap-[6px]"><NotationToggle /><CapoStepper /></View>
-      <AutoScrollControls />
+      <AutoScrollControls /><ReadingSizeControls mode="viewer" /><View className="mt-2"><ActionButton label="Compartir / Exportar" secondary onPress={() => { useAppStore.getState().setAutoScrollEnabled(false); setSharing(true); }} /></View>
     </View>}
     <ScrollView ref={scrollRef} scrollEventThrottle={16} contentContainerStyle={{ paddingTop: 14, paddingHorizontal: 18, paddingBottom: 110 + insets.bottom }}
       onLayout={(event) => scroll.setViewportHeight(event.nativeEvent.layout.height)}
@@ -93,7 +98,8 @@ export function SongViewerScreen() {
         <Text className="font-figtree text-[12px] leading-[18px] text-ink">Adaptación a {key.mode === 'minor' ? 'menor natural' : 'mayor'}. La melodía puede necesitar ajustes. La canción original se conserva.</Text>
         {display.preservedChords.length > 0 && <Text className="mt-1 font-figtree text-[12px] leading-[18px] text-mute">Estos acordes solo se transponen; revisa su armonía: {display.preservedChords.join(', ')}.</Text>}
       </View>}
-      {display.lines.map((line, index) => <ChordLine key={index} line={line} />)}
+      {display.lines.map((line, index) => <ChordLine key={index} line={line} zoom={zoom} />)}
     </ScrollView>
+    {sharing && <SongShareModal songs={[song]} current={{ key, capo }} onClose={() => setSharing(false)} />}
   </SafeAreaView>;
 }

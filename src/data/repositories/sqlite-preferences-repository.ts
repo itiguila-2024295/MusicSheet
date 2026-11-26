@@ -5,6 +5,8 @@ import { preferences } from '../database/schema';
 export const preferenceSchema = z.object({
   theme: z.enum(['guitarra', 'piano', 'chelo']),
   notation: z.enum(['american', 'latin']),
+  viewerZoom: z.coerce.number().min(0.65).max(2).catch(1),
+  stageZoom: z.coerce.number().min(0.65).max(2).catch(1),
 });
 export type SavedPreferences = z.infer<typeof preferenceSchema>;
 
@@ -18,8 +20,8 @@ export async function savePreferences(value: SavedPreferences): Promise<void> {
   const validated = preferenceSchema.parse(value);
   database.transaction((transaction) => {
     for (const [key, value] of Object.entries(validated)) {
-      transaction.insert(preferences).values({ key, value })
-        .onConflictDoUpdate({ target: preferences.key, set: { value } }).run();
+      transaction.insert(preferences).values({ key, value: String(value) })
+        .onConflictDoUpdate({ target: preferences.key, set: { value: String(value) } }).run();
     }
   });
 }

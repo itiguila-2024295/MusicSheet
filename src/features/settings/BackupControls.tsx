@@ -3,12 +3,13 @@ import { Alert, Text, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
-import { exportBackup, importBackup } from '@/data/backup/backup-service';
-import { backupSchema } from '@/data/validation/backup-schema';
+import { exportBackup, prepareBackupImport, applyBackupImport, type BackupImportPlan } from '@/data/backup/backup-service';
+import { SongImportReview } from '@/features/sharing/SongImportReview';
 import { ActionButton } from '@/shared/components/ActionButton';
 
 export function BackupControls() {
   const [busy, setBusy] = useState(false);
+  const [plan, setPlan] = useState<BackupImportPlan | null>(null);
   const lock = useRef(false);
   const run = async (action: () => Promise<void>) => {
     if (lock.current) return;
@@ -36,22 +37,19 @@ export function BackupControls() {
     const file = new File(asset.uri);
     try {
       if (file.size > 25 * 1024 * 1024) throw new Error('Backup too large');
-      const text = await file.text();
-      const value = backupSchema.parse(JSON.parse(text) as unknown);
-      await new Promise<void>((resolve) => Alert.alert('Importar copia', `Se añadirán ${value.songs.length} canciones y ${value.setlists.length} setlists. No se reemplazará tu repertorio actual.`, [
-        { text: 'Cancelar', style: 'cancel', onPress: resolve },
-        { text: 'Importar', onPress: () => {
-          try { const added = importBackup(text); Alert.alert('Copia importada', `${added.songs} canciones y ${added.setlists} setlists añadidos.`); }
-          catch { Alert.alert('No se pudo importar', 'No se guardaron cambios. Revisa el archivo.'); }
-          resolve();
-        } },
-      ], { cancelable: false }));
+      setPlan(prepareBackupImport(await file.text()));
     } finally { if (file.exists && file.uri.startsWith(Paths.cache.uri)) file.delete(); }
   };
   return <View className="mt-8 gap-3">
     <Text className="font-figtree-semibold text-[15px] text-ink">Copias de seguridad</Text>
-    <Text className="font-figtree text-[13px] text-mute">Exporta canciones y setlists. Las importaciones se añaden como copias nuevas.</Text>
+    <Text className="font-figtree text-[13px] text-mute">Exporta canciones y setlists. Al importar puedes revisar las canciones repetidas. Los setlists se añaden como copias nuevas.</Text>
     <ActionButton label="Exportar copia JSON" secondary disabled={busy} onPress={() => { void run(exportFile); }} />
     <ActionButton label="Importar copia JSON" secondary disabled={busy} onPress={() => { void run(importFile); }} />
+    {plan && <SongImportReview rows={plan.rows} onClose={() => setPlan(null)} onSaved={() => setPlan(null)}
+      description={`Copia completa: ${plan.backup.songs.length} ${plan.backup.songs.length === 1 ? 'canción' : 'canciones'} y ${plan.backup.setlists.length} ${plan.backup.setlists.length === 1 ? 'setlist' : 'setlists'}. Los duplicados se conservan por defecto y los setlists importados usarán la primera coincidencia existente. Si omites una canción nueva, también se omitirá de los setlists importados. Los setlists se añadirán como copias nuevas.`}
+      onApply={(choices) => {
+        const result = applyBackupImport(plan, choices);
+        return `${result.songs} ${result.songs === 1 ? 'canción añadida' : 'canciones añadidas'} · ${result.replaced} ${result.replaced === 1 ? 'reemplazada' : 'reemplazadas'} · ${result.kept} ${result.kept === 1 ? 'conservada u omitida' : 'conservadas u omitidas'}.\n${result.setlists} ${result.setlists === 1 ? 'setlist añadido' : 'setlists añadidos'}.${result.skippedItems ? `\n${result.skippedItems} ${result.skippedItems === 1 ? 'entrada omitida' : 'entradas omitidas'} porque no se importó su canción.` : ''}`;
+      }} />}
   </View>;
 }

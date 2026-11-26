@@ -1,3 +1,4 @@
+import { SongTransferControls } from './SongTransferControls';
 import { useCallback } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -7,6 +8,7 @@ import { ThemeSelector } from './ThemeSelector';
 import { NotationToggle } from '../viewer/NotationToggle';
 import { VoiceModelControls } from './VoiceModelControls';
 import { BackupControls } from './BackupControls';
+import { GeminiSettings } from './GeminiSettings';
 import Constants from 'expo-constants';
 
 export function SettingsScreen() {
@@ -18,9 +20,9 @@ export function SettingsScreen() {
       <ThemeSelector />
       <Text className="mb-3 mt-8 font-figtree-semibold text-[15px] text-ink">Notación musical</Text>
       <NotationToggle />
-      <VoiceModelControls /><BackupControls />
+      <SongTransferControls /><GeminiSettings /><VoiceModelControls /><BackupControls />
       <Text className="mt-8 font-figtree text-[13px] leading-5 text-mute">Tu repertorio y tus preferencias se guardan en este dispositivo y están disponibles sin conexión.</Text>
-      <Text className="mt-6 text-center font-figtree text-[12px] text-mute">Versión {Constants.expoConfig?.version ?? '0.1.0'}</Text>
+      <Text className="mt-6 text-center font-figtree text-[12px] text-mute">Versión {Constants.expoConfig?.version ?? '—'}</Text>
     </ScrollView>
   </SafeAreaView>;
 }
