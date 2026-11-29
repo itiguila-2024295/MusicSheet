@@ -39,7 +39,9 @@ function EditorForm({ song, scanId }: { song: Song | null; scanId: string | unde
   const [saving, setSaving] = useState(false);
   const saveLock = useRef(false);
   const [discarded, setDiscarded] = useState(false);
-  const [tactile, setTactile] = useState(false);
+  const [tactile, setTactile] = useState(true);
+  const [composingLyrics, setComposingLyrics] = useState(!initial.chordPro.trim());
+  const [dragging, setDragging] = useState(false);
   const router = useRouter();
   const theme = useTheme();
   const dirty = draft.title !== initial.title || draft.artist !== initial.artist || draft.chordPro !== initial.chordPro || draft.originalKey.tonic !== initial.originalKey.tonic || draft.originalKey.mode !== initial.originalKey.mode;
@@ -89,7 +91,7 @@ function EditorForm({ song, scanId }: { song: Song | null; scanId: string | unde
       <Text className="flex-1 font-newsreader-semibold text-[22px] text-ink">{song ? 'Editar canción' : 'Nueva canción'}</Text>
       <ActionButton label={saving ? 'Guardando…' : 'Guardar'} disabled={saving} onPress={() => { void save(); }} />
     </View>
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 18, paddingBottom: 50 }}>
+    <ScrollView scrollEnabled={!dragging} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 18, paddingBottom: 50 }}>
       {scanned && <ScanPhotoReference uri={scanned.uri} width={scanned.width} height={scanned.height} />}
       {scanned?.warnings?.map((warning, index) => <Text key={index} className="mb-2 font-figtree text-acc">Revisar: {warning}</Text>)}
       <Text className="mb-2 font-figtree-medium text-ink">Título</Text>
@@ -101,8 +103,17 @@ function EditorForm({ song, scanId }: { song: Song | null; scanId: string | unde
       <Text className="mb-2 font-figtree-medium text-ink">Tono original de los acordes escritos</Text>
       <KeySettings value={draft.originalKey} onChange={(originalKey) => { if (!saving) setDraft((value) => ({ ...value, originalKey })); }} />
       <Text className="mb-2 mt-5 font-figtree-medium text-ink">Letra y acordes</Text>
-      <View className="mb-3"><ActionButton label={tactile ? 'Editar texto' : 'Colocar acordes tocando la letra'} secondary disabled={saving} onPress={() => setTactile((value) => !value)} /></View>
-      {tactile ? <TactileLyricsEditor source={draft.chordPro} onChange={(chordPro) => { if (!saving) setDraft((value) => ({ ...value, chordPro })); }} /> :
+      <View className="mb-3"><ActionButton label={tactile ? 'Editar texto avanzado' : 'Volver a edición táctil'} secondary disabled={saving} onPress={() => {
+        if (!tactile && draft.chordPro.trim()) setComposingLyrics(false);
+        setTactile((value) => !value);
+      }} /></View>
+      {tactile && composingLyrics ? <View className="gap-3">
+        <TextInput accessibilityLabel="Escribir o pegar letra" multiline textAlignVertical="top" maxLength={500000} value={draft.chordPro} editable={!saving}
+          placeholder="Escribe o pega la letra. Después podrás colocar los acordes tocándola." placeholderTextColor={theme.mute}
+          onChangeText={(chordPro) => setDraft((value) => ({ ...value, chordPro: chordPro.replace(/\r\n?/g, '\n') }))}
+          className="min-h-[240px] rounded-xl border border-line bg-surf p-3 font-figtree text-[16px] leading-6 text-ink" />
+        <ActionButton label="Colocar acordes en esta letra" disabled={!draft.chordPro.trim()} onPress={() => setComposingLyrics(false)} />
+      </View> : tactile ? <TactileLyricsEditor source={draft.chordPro} onDraggingChange={setDragging} onChange={(chordPro) => { if (!saving) setDraft((value) => ({ ...value, chordPro })); }} /> :
         <TextInput accessibilityLabel="Letra y acordes ChordPro" multiline textAlignVertical="top" maxLength={500000} value={draft.chordPro}
           editable={!saving} placeholder={'Pega la letra aquí.\nTambién puedes escribir [G]antes de una palabra.'} placeholderTextColor={theme.mute}
           onChangeText={(source) => setDraft((value) => ({ ...value, chordPro: source.replace(/\r\n?/g, '\n') }))}
