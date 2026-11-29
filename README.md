@@ -52,6 +52,11 @@ word spacing at every reading size. Compact strike labels such as `Dxxx` and
 collision lanes also apply to Stage Mode and PDF/PNG exports. See
 [natural lyric layout](docs/natural-lyric-layout.md).
 
+Further reading improvements keep consecutive chords horizontal, with minimal
+spacing only at collisions and dedicated space for chords without lyrics.
+Library selection supports confirmed multi-song deletion while retaining the
+setlists. See [horizontal chords and selection](docs/horizontal-chords-and-library-selection.md).
+
 ## Development
 
 Use Node.js 24 LTS and npm. The lockfile pins the dependency graph. Expo's native

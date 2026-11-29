@@ -1,5 +1,9 @@
 # Natural lyric layout
 
+This document records the 0.4.1 layout. The subsequent
+[horizontal chord flow](horizontal-chords-and-library-selection.md) replaces
+vertical collision lanes with horizontal placement and minimal visual spacing.
+
 Version 0.4.1 removes artificial gaps caused by sharing a cell width between
 lyrics and chord labels. The viewer concatenates lyric fragments exactly as
 stored, measures native text wrapping, and locates each chord using its source
