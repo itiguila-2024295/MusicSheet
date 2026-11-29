@@ -24,10 +24,9 @@ Only explicit processing uploads photos, and only editor confirmation saves a
 song. See [scanner validation](docs/stage-3-validation.md) for setup and testing
 boundaries.
 
-Stage 4 adds local Whisper listening in Stage Mode. Download the multilingual
-voice model once from Settings and explicitly enable listening in the stage
-dock. Two independent lyric matches can propose the next song, followed by a
-cancelable three-second countdown. Audio is processed in memory on the device.
+Stage 4 introduced local Whisper listening with a downloaded multilingual model,
+two independent lyric matches and a cancelable three-second countdown. Voice
+work is currently paused and activation has been removed from Stage Mode.
 See [offline listening](docs/stage-4-validation.md) for native setup, detection
 limits, latency and device verification requirements.
 
@@ -56,6 +55,11 @@ Further reading improvements keep consecutive chords horizontal, with minimal
 spacing only at collisions and dedicated space for chords without lyrics.
 Library selection supports confirmed multi-song deletion while retaining the
 setlists. See [horizontal chords and selection](docs/horizontal-chords-and-library-selection.md).
+
+Version 0.4.3 adds one-second selection with theme-colored checkboxes and a
+compact contextual toolbar. Stage Mode prioritizes reading with a compact,
+hideable navigation row, saved control visibility and voice activation removed
+while voice work is paused. See [compact stage and selection UX](docs/compact-stage-and-selection-ux.md).
 
 ## Development
 

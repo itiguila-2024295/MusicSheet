@@ -1,5 +1,9 @@
 # Horizontal chords and library selection
 
+The selection presentation described here was introduced in 0.4.2.
+[Version 0.4.3](compact-stage-and-selection-ux.md) shortens the hold to one
+second and replaces the selection toolbar and text glyphs with themed controls.
+
 Chord rows now flow from left to right rather than placing colliding chords in
 vertical lanes. Whole words remain together when space permits. A collision
 adds only the visual space required before the next chord and its associated
