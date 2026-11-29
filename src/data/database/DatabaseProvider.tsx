@@ -23,8 +23,8 @@ export function DatabaseProvider({ children }: PropsWithChildren) {
       if (preferences) useAppStore.setState(preferences);
       let writes: Promise<void> = Promise.resolve();
       unsubscribe = useAppStore.subscribe((state, previous) => {
-        if (state.theme === previous.theme && state.notation === previous.notation && state.viewerZoom === previous.viewerZoom && state.stageZoom === previous.stageZoom && state.showBeats === previous.showBeats) return;
-        writes = writes.then(() => savePreferences({ theme: state.theme, notation: state.notation, viewerZoom: state.viewerZoom, stageZoom: state.stageZoom, showBeats: state.showBeats }))
+        if (state.theme === previous.theme && state.notation === previous.notation && state.viewerZoom === previous.viewerZoom && state.stageZoom === previous.stageZoom && state.showBeats === previous.showBeats && state.stageControlsVisible === previous.stageControlsVisible && state.stageDockVisible === previous.stageDockVisible) return;
+        writes = writes.then(() => savePreferences({ theme: state.theme, notation: state.notation, viewerZoom: state.viewerZoom, stageZoom: state.stageZoom, showBeats: state.showBeats, stageControlsVisible: state.stageControlsVisible, stageDockVisible: state.stageDockVisible }))
           .catch(() => { if (active) setFailed(true); });
       });
       setReady(true);

@@ -55,11 +55,18 @@ it('shares only song drafts and rejects unsupported or oversized import formats'
 });
 it('persists independent reading sizes as scalar SQLite preferences', async () => {
   await savePreferences({ theme: 'piano', notation: 'latin', viewerZoom: 1.45, stageZoom: 0.75 });
-  expect(await loadPreferences()).toEqual({ theme: 'piano', notation: 'latin', viewerZoom: 1.45, stageZoom: 0.75, showBeats: false });
+  expect(await loadPreferences()).toEqual({ theme: 'piano', notation: 'latin', viewerZoom: 1.45, stageZoom: 0.75, showBeats: false, stageControlsVisible: false, stageDockVisible: true });
   await savePreferences({ theme: 'piano', notation: 'latin', viewerZoom: 1.45, stageZoom: 0.75, showBeats: true });
   expect(await loadPreferences()).toMatchObject({ showBeats: true });
   context.raw!.exec("DELETE FROM preferences WHERE key IN ('viewerZoom','stageZoom')");
   expect(await loadPreferences()).toMatchObject({ viewerZoom: 1, stageZoom: 1 });
+});
+
+it('restores stage visibility preferences and uses reading-first defaults for older installations', async () => {
+  await savePreferences({ theme: 'guitarra', notation: 'american', viewerZoom: 1, stageZoom: 1, stageControlsVisible: true, stageDockVisible: false });
+  expect(await loadPreferences()).toMatchObject({ stageControlsVisible: true, stageDockVisible: false });
+  context.raw!.exec("DELETE FROM preferences WHERE key IN ('stageControlsVisible','stageDockVisible')");
+  expect(await loadPreferences()).toMatchObject({ stageControlsVisible: false, stageDockVisible: true });
 });
 
 function backupText(incoming: readonly Song[]) {

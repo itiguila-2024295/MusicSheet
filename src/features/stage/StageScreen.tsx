@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState, type ComponentRef } from 'react
 import { Alert, AppState, Pressable, ScrollView, Text, View } from 'react-native';
 import { usePreventRemove, useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { CircleHelp, PanelBottom, SlidersHorizontal } from 'lucide-react-native';
 import { setlistRepository } from '@/data/repositories/sqlite-setlist-repository';
 import { nativePedalAvailable, subscribeToPedal } from '@/data/stage/pedal-input-adapter';
 import { parseChordPro } from '@/domain/music/chordpro-parser';
@@ -13,8 +13,7 @@ import { useAppStore } from '@/state/app-store';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import { stageTokens } from '@/theme/stage-tokens';
 import { ChordLine } from '../viewer/ChordLine';
-import { VoiceDock, cancelVoiceTransition } from './VoiceDock';
-import { StageOptions } from './StageOptions';
+import { StageNavigationBar } from './StageNavigationBar';
 import { StageReadingControls } from './StageReadingControls';
 import { saveLiveSession } from '@/data/repositories/save-live-session';
 import { useStageLifecycle } from './use-stage-lifecycle';
@@ -48,7 +47,8 @@ function StageContent({ error }: { error: boolean }) {
   const { orientationFailed } = useStageLifecycle();
   const [pedalFailed, setPedalFailed] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const [controlsVisible, setControlsVisible] = useState(true);
+  const controlsVisible = useAppStore((state) => state.stageControlsVisible);
+  const dockVisible = useAppStore((state) => state.stageDockVisible);
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const page = useRef({ itemId: '', offset: 0, height: 0, content: 0 });
@@ -67,7 +67,6 @@ function StageContent({ error }: { error: boolean }) {
   useFocusEffect(useCallback(() => {
     if (!foreground) return;
     return subscribeToPedal((action) => {
-      cancelVoiceTransition();
       const state = useAppStore.getState();
       if (action === 'next') { state.nextSong(); return; }
       if (action === 'previous') { state.previousSong(); return; }
@@ -89,24 +88,26 @@ function StageContent({ error }: { error: boolean }) {
     ]);
   });
   const exit = () => router.canGoBack() ? router.back() : router.replace('/setlists');
-  const button = (label: string, onPress: () => void, disabled = false) => <Pressable accessibilityRole="button" accessibilityState={{ disabled }}
-    disabled={disabled} onPress={onPress} className={`min-h-[48px] flex-1 items-center justify-center rounded-xl border border-line px-3 py-2 ${disabled ? 'opacity-40' : 'bg-surf'}`}>
-    <Text className="font-figtree-semibold text-[15px] text-ink">{label}</Text>
-  </Pressable>;
+  const showHelp = () => Alert.alert('Ayuda del escenario',
+    'Usa las flechas inferiores para cambiar de canción y + para añadir una imprevista. Puedes minimizar la barra y recuperarla con el icono de panel superior. El botón de ajustes muestra el tono y el tamaño.\n\n' +
+    (nativePedalAvailable ? 'Pedal: ↑↓ o Page Up/Down para avanzar por páginas; ←→ o controles multimedia para cambiar de canción.' : 'El pedal requiere una compilación compatible. Puedes navegar con los botones.'), [{ text: 'Entendido' }]);
   return <SafeAreaView className="flex-1 bg-bg">
-    <View className="flex-row items-center justify-between gap-2 px-[18px] pb-1 pt-3">
-      <Text className="flex-1 font-figtree text-[12px] text-mute">Setlist · {session?.name ?? 'Preparando…'}</Text>
+    <View className="flex-row items-center justify-between gap-1 px-[14px] pb-1 pt-2">
+      <Text numberOfLines={1} className="min-w-0 flex-1 font-figtree text-[12px] text-mute">Setlist · {session?.name ?? 'Preparando…'}</Text>
       <Text className="font-figtree text-[12px] text-mute">{entry && session ? `${index + 1} de ${session.entries.length}` : ''}</Text>
       {entry && <Pressable accessibilityRole="button" accessibilityLabel={controlsVisible ? 'Ocultar tono y tamaño' : 'Mostrar tono y tamaño'}
-        accessibilityState={{ expanded: controlsVisible }} onPress={() => setControlsVisible((value) => !value)}
+        accessibilityState={{ expanded: controlsVisible }} onPress={() => useAppStore.getState().setStageControlsVisible(!controlsVisible)}
         className="min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-line bg-surf">
-        {controlsVisible ? <ChevronUp size={20} color={stageTokens.acc} /> : <ChevronDown size={20} color={stageTokens.acc} />}
+        <SlidersHorizontal size={20} color={stageTokens.acc} />
       </Pressable>}
+      {entry && !dockVisible && <Pressable accessibilityRole="button" accessibilityLabel="Mostrar navegación" onPress={() => useAppStore.getState().setStageDockVisible(true)} className="h-11 w-11 items-center justify-center rounded-lg border border-line bg-surf"><PanelBottom size={20} color={stageTokens.acc} /></Pressable>}
+      <Pressable accessibilityRole="button" accessibilityLabel="Ayuda del escenario" onPress={showHelp} className="h-11 w-11 items-center justify-center"><CircleHelp size={19} color={stageTokens.mute} /></Pressable>
       <Pressable accessibilityRole="button" onPress={exit} className="min-h-[44px] justify-center px-3"><Text className="font-figtree-medium text-[13px] text-ink">Salir</Text></Pressable>
     </View>
+    {(pedalFailed || orientationFailed) && <Text accessibilityRole="alert" className="px-[18px] pb-1 font-figtree text-[12px] text-acc">{pedalFailed ? 'No se pudo activar el pedal. Usa los botones. ' : ''}{orientationFailed ? 'No se pudo bloquear la orientación.' : ''}</Text>}
     {!error && controlsVisible && <StageReadingControls />}
     {error ? <View className="flex-1 items-center justify-center p-6"><Text className="font-figtree text-ink">No hay canciones disponibles en este setlist.</Text></View> :
-      <ScrollView key={entry?.item.id ?? 'loading'} ref={scrollRef} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 32 }}
+      <ScrollView className="flex-1" key={entry?.item.id ?? 'loading'} ref={scrollRef} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 }}
         onLayout={(event) => {
           if (page.current.itemId !== entry?.item.id) { page.current.itemId = entry?.item.id ?? ''; page.current.offset = 0; }
           page.current.height = event.nativeEvent.layout.height;
@@ -117,16 +118,6 @@ function StageContent({ error }: { error: boolean }) {
         {entry && soundingKey && soundingKey.mode !== entry.song.originalKey.mode && <Text className="mb-3 font-figtree text-[13px] text-acc">Adaptación de modo. Revisa la melodía{display.preservedChords.length ? ` y los acordes ${display.preservedChords.join(', ')}` : ''}.</Text>}
         {display.lines.map((line, lineIndex) => <ChordLine key={lineIndex} line={line} isStageMode zoom={zoom} />)}
       </ScrollView>}
-    <View className="mx-[14px] mb-[14px] gap-3 rounded-[18px] border border-line bg-surf px-[14px] py-3">
-      <StageOptions /><VoiceDock />
-      <Text className="font-figtree text-[13px] text-mute">{next ? 'Siguiente canción' : 'Fin del setlist'}</Text>
-      <Text className="font-figtree-semibold text-[16px] text-ink">{next?.song.title ?? 'Has llegado a la última canción'}</Text>
-      <View className="h-[3px] overflow-hidden rounded-sm bg-line"><View style={{ width: session ? `${(index + 1) / session.entries.length * 100}%` : '0%' }} className="h-full bg-acc" /></View>
-      <View className="flex-row gap-2">
-        {button('Anterior', () => { cancelVoiceTransition(); useAppStore.getState().previousSong(); }, index <= 0)}
-        {button('Siguiente', () => { cancelVoiceTransition(); useAppStore.getState().nextSong(); }, !next)}
-      </View>
-      <Text className="font-figtree text-[11px] text-mute">{pedalFailed ? 'No se pudo activar el pedal. Usa los botones.' : nativePedalAvailable ? 'Pedal: ↑↓ / Page Up/Down para páginas; ←→ / multimedia para canciones.' : 'Pedal disponible en una compilación de desarrollo.'}{orientationFailed ? ' No se pudo bloquear la orientación.' : ''}</Text>
-    </View>
+    {!error && entry && dockVisible && <StageNavigationBar canPrevious={index > 0} nextTitle={next?.song.title ?? null} />}
   </SafeAreaView>;
 }

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { Alert, Modal } from 'react-native';
+import { Alert, Modal, Pressable } from 'react-native';
+import { Plus } from 'lucide-react-native';
 import { randomUUID } from 'expo-crypto';
 import { useAppStore } from '@/state/app-store';
 import { songRepository } from '@/data/repositories/sqlite-song-repository';
@@ -8,7 +9,7 @@ import { SongPicker } from '../setlists/SongPicker';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import { stageTokens } from '@/theme/stage-tokens';
 
-export function StageOptions() {
+export function StageOptions({ compact = false }: { compact?: boolean }) {
   const session = useAppStore((state) => state.session);
   const [visible, setVisible] = useState(false); const [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -30,7 +31,7 @@ export function StageOptions() {
     finally { lock.current = false; setBusy(false); }
   };
   return <>
-    <ActionButton label="Añadir canción imprevista" secondary onPress={() => setVisible(true)} />
+    {compact ? <Pressable accessibilityRole="button" accessibilityLabel="Añadir canción imprevista" onPress={() => setVisible(true)} className="h-11 w-11 items-center justify-center rounded-xl border border-line bg-surf"><Plus size={21} color={stageTokens.acc} /></Pressable> : <ActionButton label="Añadir canción imprevista" secondary onPress={() => setVisible(true)} />}
     <Modal visible={visible} animationType="slide" onRequestClose={() => setVisible(false)}>
       <ThemeProvider override={stageTokens}><SongPicker embedded busy={busy} onClose={() => setVisible(false)} onChoose={(id) => { void choose(id); }} /></ThemeProvider>
     </Modal>
