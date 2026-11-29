@@ -1,5 +1,6 @@
+import { AppModal as Modal } from '@/shared/components/AppDialog';
 import { useState } from 'react';
-import { FlatList, Modal, Text, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActionButton } from '@/shared/components/ActionButton';
 import { ScreenState } from '@/shared/components/ScreenState';

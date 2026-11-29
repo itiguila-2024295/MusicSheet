@@ -1,5 +1,7 @@
+import { AppAlert as Alert } from '@/shared/components/app-dialog-store';
+import { AppModal as Modal } from '@/shared/components/AppDialog';
 import { useRef, useState } from 'react';
-import { Alert, FlatList, Modal, Text, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { applySongImport } from '@/data/backup/song-transfer';
 import { sameSongContent, type SongImportChoice, type SongImportRow } from '@/domain/songs/import-plan';

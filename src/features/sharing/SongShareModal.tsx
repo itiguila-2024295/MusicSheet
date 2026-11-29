@@ -1,5 +1,7 @@
+import { AppAlert as Alert } from '@/shared/components/app-dialog-store';
+import { AppModal as Modal } from '@/shared/components/AppDialog';
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Alert, Modal, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { File, Paths } from 'expo-file-system';
 import * as Print from 'expo-print';

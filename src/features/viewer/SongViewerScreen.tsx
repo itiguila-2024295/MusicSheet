@@ -1,7 +1,8 @@
+import { AppAlert as Alert } from '@/shared/components/app-dialog-store';
 import { SongShareModal } from '../sharing/SongShareModal';
 import { ActionButton } from '@/shared/components/ActionButton';
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronDown, ChevronLeft, ChevronUp, Heart, SlidersHorizontal } from 'lucide-react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';

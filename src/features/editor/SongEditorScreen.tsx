@@ -1,6 +1,7 @@
+import { AppAlert as Alert } from '@/shared/components/app-dialog-store';
 import { useScannerStore } from '@/features/scanner/scanner-store';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { songRepository } from '@/data/repositories/sqlite-song-repository';

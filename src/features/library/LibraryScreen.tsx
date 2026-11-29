@@ -1,7 +1,8 @@
+import { AppAlert as Alert } from '@/shared/components/app-dialog-store';
 import { SongShareWorkflow } from '../sharing/SongShareWorkflow';
 import { ActionButton } from '@/shared/components/ActionButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Animated, BackHandler, FlatList, Pressable, Text, View, useAnimatedValue } from 'react-native';
+import { Animated, BackHandler, FlatList, Pressable, Text, View, useAnimatedValue } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { songRepository } from '@/data/repositories/sqlite-song-repository';
 import { Camera, Check, Plus, Trash2, X } from 'lucide-react-native';
@@ -95,7 +96,11 @@ export function LibraryScreen() {
           onPress={() => selectedIds !== null ? toggleSong(item.id) : router.push({ pathname: '/songs/[songId]', params: { songId: item.id } })} />} />}
     {selecting && <SongShareWorkflow onClose={() => setSelecting(false)} />}
     {selectedIds === null && <Animated.View style={{ position: 'absolute', right: 18, bottom: Animated.add(fabBottom, insets.bottom) }}>
-      <Pressable accessibilityRole="button" onPress={() => router.push('/editor/new')}
+      <Pressable accessibilityRole="button" onPress={() => Alert.alert('Nueva canción', 'Elige cómo quieres añadirla a tu repertorio.', [
+        { text: 'Escribir canción', onPress: () => router.push('/editor/new') },
+        { text: 'Escanear hoja', onPress: () => router.push('/scanner') },
+        { text: 'Cancelar', style: 'cancel' },
+      ])}
         className="flex-row items-center gap-2 rounded-[16px] bg-acc px-4 py-3">
         <Plus size={20} strokeWidth={1.8} color={theme.onacc} />
         <Text className="font-figtree-semibold text-[14px] text-onacc">Nueva canción</Text>

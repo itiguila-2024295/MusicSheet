@@ -1,5 +1,5 @@
+import { AppAlert as Alert } from '@/shared/components/app-dialog-store';
 import { useRef, useState } from 'react';
-import { Alert } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import { parseSongPackage } from '@/data/validation/song-package-schema';

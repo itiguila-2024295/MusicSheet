@@ -1,5 +1,6 @@
+import { AppAlert as Alert } from '@/shared/components/app-dialog-store';
 import { useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Alert, AppState, Pressable, ScrollView, Text, View } from 'react-native';
+import { AppState, Pressable, ScrollView, Text, View } from 'react-native';
 import { usePreventRemove, useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CircleHelp, PanelBottom, SlidersHorizontal } from 'lucide-react-native';

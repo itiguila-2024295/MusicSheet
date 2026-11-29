@@ -75,4 +75,5 @@ The final ARM release build completed successfully for armeabi-v7a and arm64-v8a
 The verified artifact is `outputs/apk/cancionero-0.4.4-universal.apk`, version 0.4.4
 (Android versionCode 11, minimum API 24). Its signing certificate matches the
 previous test APK, allowing installation as an update. Physical Android 11 ARM32
-validation remains pending; emulator results do not establish a fix on that tablet.
+validation was initially pending. The user subsequently confirmed that the update
+resolved the blank-screen problem on the physical tablet, with a small opening delay.

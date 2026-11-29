@@ -1,5 +1,7 @@
+import { AppAlert as Alert } from '@/shared/components/app-dialog-store';
+import { AppModal as Modal } from '@/shared/components/AppDialog';
 import { useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { parseChord } from '@/domain/music/chord-parser';
 import { ActionButton } from '@/shared/components/ActionButton';

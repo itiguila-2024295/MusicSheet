@@ -1,5 +1,6 @@
+import { AppAlert as Alert } from '@/shared/components/app-dialog-store';
 import { useCallback, useState } from 'react';
-import { Alert, FlatList, Pressable, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Setlist } from '@/domain/setlists/types';

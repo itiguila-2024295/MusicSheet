@@ -1,5 +1,6 @@
+import { AppAlert as Alert } from '@/shared/components/app-dialog-store';
 import { useState } from 'react';
-import { Alert, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { appendInstrumentalChord, insertMusicLine, wrapRepeat } from '@/domain/editor/chordpro-editing';
 import { ActionButton } from '@/shared/components/ActionButton';
 import { ChordKeypad } from './ChordKeypad';

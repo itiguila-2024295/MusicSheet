@@ -1,5 +1,7 @@
+import { AppAlert as Alert } from '@/shared/components/app-dialog-store';
+import { AppModal as Modal } from '@/shared/components/AppDialog';
 import { useRef, useState } from 'react';
-import { Alert, Modal, Pressable } from 'react-native';
+import { Pressable } from 'react-native';
 import { Plus } from 'lucide-react-native';
 import { randomUUID } from 'expo-crypto';
 import { useAppStore } from '@/state/app-store';

@@ -13,6 +13,7 @@ import { ThemeProvider } from '@/theme/ThemeProvider';
 import { DatabaseProvider } from '@/data/database/DatabaseProvider';
 import { ScreenState } from '@/shared/components/ScreenState';
 import { useTheme } from '@/theme/use-theme';
+import { DialogHost } from '@/shared/components/AppDialog';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -26,5 +27,6 @@ export default function RootLayout() {
       <DatabaseProvider><Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.bg } }}>
         <Stack.Screen name="stage/[setlistId]" options={{ contentStyle: { backgroundColor: '#000000' } }} />
       </Stack></DatabaseProvider>}
+    <DialogHost />
   </ThemeProvider></SafeAreaProvider>;
 }

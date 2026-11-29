@@ -1,5 +1,6 @@
+import { AppAlert as Alert } from '@/shared/components/app-dialog-store';
 import { useCallback, useRef, useState } from 'react';
-import { Alert, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { readScannerKey, saveScannerKey } from '@/data/scanner/gemini';
 import { ActionButton } from '@/shared/components/ActionButton';

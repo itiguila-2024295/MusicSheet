@@ -1,5 +1,6 @@
+import { AppAlert as Alert } from '@/shared/components/app-dialog-store';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { reorderInstrumentalChord, setChordAt, type LyricAnchor } from '@/domain/editor/chordpro-editing';
 import { destinationChord, moveChordWithinLine, nearestLetter, type ChordToken, type LetterTarget } from '@/domain/editor/chord-movement';
 import { parseAnnotatedChord } from '@/domain/music/chord-annotations';

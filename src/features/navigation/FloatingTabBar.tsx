@@ -1,5 +1,6 @@
+import { AppAlert as Alert } from '@/shared/components/app-dialog-store';
 import { useEffect } from 'react';
-import { Alert, Animated, Platform, Pressable, StyleSheet, Text, View, useAnimatedValue } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, Text, View, useAnimatedValue } from 'react-native';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { BlurView } from 'expo-blur';
 import { Camera, ListMusic, Music, SlidersHorizontal } from 'lucide-react-native';

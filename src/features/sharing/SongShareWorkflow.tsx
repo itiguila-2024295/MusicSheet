@@ -1,5 +1,5 @@
+import { AppModal as Modal } from '@/shared/components/AppDialog';
 import { useRef, useState } from 'react';
-import { Modal } from 'react-native';
 import type { Song } from '@/domain/songs/types';
 import { SongSelection } from './SongSelection';
 import { SongShareModal } from './SongShareModal';

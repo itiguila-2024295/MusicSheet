@@ -1,5 +1,7 @@
+import { AppAlert as Alert } from '@/shared/components/app-dialog-store';
+import { AppModal as Modal } from '@/shared/components/AppDialog';
 import { useRef, useState } from 'react';
-import { Alert, Image, Modal, ScrollView, Text, View } from 'react-native';
+import { Image, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';

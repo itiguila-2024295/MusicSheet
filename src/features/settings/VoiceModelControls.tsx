@@ -1,5 +1,6 @@
+import { AppAlert as Alert } from '@/shared/components/app-dialog-store';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { hasVoiceModel, installVoiceModel } from '@/data/voice/model';
 import { ActionButton } from '@/shared/components/ActionButton';
 

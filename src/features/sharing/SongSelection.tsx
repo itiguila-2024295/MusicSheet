@@ -1,5 +1,6 @@
+import { AppModal as Modal } from '@/shared/components/AppDialog';
 import { useState } from 'react';
-import { FlatList, Modal, Pressable, Text, View } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Song } from '@/domain/songs/types';
 import { LibrarySearch } from '../library/LibrarySearch';

@@ -1,5 +1,6 @@
+import { AppModal as Modal } from '@/shared/components/AppDialog';
 import { useState } from 'react';
-import { Modal, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { SessionEntry, SetlistItem } from '@/domain/setlists/types';
 import { KeySettings } from '@/shared/components/KeySettings';

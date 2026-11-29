@@ -1,5 +1,6 @@
+import { AppModal as Modal } from '@/shared/components/AppDialog';
 import { useState } from 'react';
-import { Image, Modal, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Image, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActionButton } from '@/shared/components/ActionButton';
 
