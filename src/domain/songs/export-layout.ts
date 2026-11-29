@@ -1,5 +1,6 @@
 import type { ParsedChordLine } from '../music/types';
-import { anchorRow, lyricContent, stackChordLabels, wrapLyrics } from '../music/lyric-layout';
+import { chordFlowGroups, layoutChordFlow } from '../music/chord-flow';
+import { wrapLyrics } from '../music/lyric-layout';
 
 export interface ExportSong { title: string; artist: string; keyLabel: string; lines: readonly ParsedChordLine[]; showBeats?: boolean }
 export interface ExportRow { text: string; chord: string; chordRows?: readonly string[]; kind: 'title' | 'meta' | 'section' | 'lyric' }
@@ -25,31 +26,24 @@ export function exportRows(song: ExportSong, columns: number): ExportRow[] {
     if (line.type === 'section') { add(line.sectionTitle, 'section'); return; }
     const prefix = line.repeatDepth ? '│ ' : '';
     const available = Math.max(1, columns - prefix.length);
-    const content = lyricContent(line.segments, song.showBeats);
-    if (!content.text.trim() && content.anchors.length) {
-      for (const part of wrap(content.anchors.map((anchor) => anchor.label).join('  '), available)) {
-        const chord = prefix + part.trimEnd(); push({ text: '', chord, chordRows: [chord], kind: 'lyric' });
+    const groups = chordFlowGroups(line.segments, song.showBeats);
+    const parts = (text: string) => wrapLyrics(text, available).map((row) => row.text);
+    const flow = layoutChordFlow(groups, (text) => Math.max(...parts(text).map((part) => part.length)), available, 1);
+    for (const row of flow) {
+      const chordHeight = Math.max(0, ...row.cells.map((cell) => cell.label ? parts(cell.label).length : 0));
+      const lyricHeight = Math.max(1, ...row.cells.map((cell) => parts(cell.lyric).length));
+      const tracks = Array.from({ length: chordHeight + lyricHeight }, () => Array.from({ length: available }, () => ' '));
+      for (const cell of row.cells) {
+        for (const [text, top] of [[cell.label, 0], [cell.lyric, chordHeight]] as const) {
+          if (!text) continue;
+          parts(text).forEach((part, rowIndex) => {
+            for (let index = 0; index < part.length; index++) tracks[top + rowIndex]![cell.x + index] = part[index]!;
+          });
+        }
       }
-      return;
+      const chordRows = tracks.slice(0, chordHeight).map((track) => (prefix + track.join('')).trimEnd());
+      tracks.slice(chordHeight).forEach((track, index) => push({ text: (prefix + track.join('')).trimEnd(), chord: index ? '' : chordRows[0] ?? '', chordRows: index ? [] : chordRows, kind: 'lyric' }));
     }
-    const lyrics = wrapLyrics(content.text, available);
-    lyrics.forEach((row, index) => {
-      const anchors = content.anchors.filter((anchor) => anchorRow(lyrics, anchor.offset) === index);
-      const chunks = anchors.map((anchor) => wrap(anchor.label, available));
-      const layout = stackChordLabels(anchors.map((anchor, labelIndex) => ({ label: anchor.label,
-        x: Math.max(0, anchor.offset - row.start), width: Math.max(...chunks[labelIndex]!.map((part) => part.length)), height: chunks[labelIndex]!.length })), available, 1);
-      const tracks = Array.from({ length: layout.height }, () => Array.from({ length: available }, () => ' '));
-      layout.labels.forEach((label, labelIndex) => chunks[labelIndex]!.forEach((part, partIndex) => {
-        for (let character = 0; character < part.length; character++) tracks[label.top + partIndex]![label.x + character] = part[character]!;
-      }));
-      const chordRows = tracks.map((track) => (prefix + track.join('')).trimEnd());
-      if (layout.labels.some((label) => label.x !== label.anchorX)) {
-        const markers = Array.from({ length: available }, () => ' ');
-        for (const label of layout.labels) if (label.x !== label.anchorX) markers[Math.min(available - 1, label.anchorX)] = '│';
-        chordRows.push((prefix + markers.join('')).trimEnd());
-      }
-      push({ text: prefix + row.text.trimEnd(), chord: chordRows[0] ?? '', chordRows, kind: 'lyric' });
-    });
   });
   return rows;
 }
