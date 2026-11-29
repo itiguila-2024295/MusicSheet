@@ -12,7 +12,7 @@ it('separates duration, strikes, alternative harmony and directions without chan
   expect(parsed.lines[0]?.segments[0]).toEqual({ chord: 'G', beats: 8, hits: 4, annotation: 'corte', alternative: 'G7', lyric: 'Luz' });
   expect(extractLyrics(source)).toBe('Luz');
   const segment = parsed.lines[0]!.segments[0]!;
-  expect(chordLabel(segment)).toBe('G (o G7) · xxxx · corte');
+  expect(chordLabel(segment)).toBe('Gxxxx (o G7) · corte');
   expect(chordLabel(segment, true)).toContain('8 t');
 });
 it('transposes both chords while retaining all execution metadata and the source', () => {

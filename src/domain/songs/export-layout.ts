@@ -1,8 +1,9 @@
 import type { ParsedChordLine } from '../music/types';
-import { chordLabel } from '../music/chord-annotations';
+import { anchorRow, lyricContent, stackChordLabels, wrapLyrics } from '../music/lyric-layout';
 
 export interface ExportSong { title: string; artist: string; keyLabel: string; lines: readonly ParsedChordLine[]; showBeats?: boolean }
-export interface ExportRow { text: string; chord: string; kind: 'title' | 'meta' | 'section' | 'lyric' }
+export interface ExportRow { text: string; chord: string; chordRows?: readonly string[]; kind: 'title' | 'meta' | 'section' | 'lyric' }
+export function rowChordLines(row: ExportRow): readonly string[] { return row.chordRows ?? (row.chord ? [row.chord] : []); }
 export interface ExportPage { songTitle: string; rows: readonly ExportRow[] }
 export const PAGE_WIDTH = 595;
 export const PAGE_HEIGHT = 842;
@@ -23,26 +24,32 @@ export function exportRows(song: ExportSong, columns: number): ExportRow[] {
   song.lines.forEach((line) => {
     if (line.type === 'section') { add(line.sectionTitle, 'section'); return; }
     const prefix = line.repeatDepth ? '│ ' : '';
-    let lyric = prefix; let chord = prefix;
-    const flush = () => { push({ text: lyric.trimEnd(), chord: chord.trimEnd(), kind: 'lyric' }); lyric = prefix; chord = prefix; };
-    line.segments.forEach((segment) => {
-      const words = segment.lyric.match(/\S+\s*|\s+/gu) ?? [''];
-      words.forEach((word, index) => {
-        const fragments = wrap(word, columns);
-        fragments.forEach((fragment, fragmentIndex) => {
-          let marker = index === 0 && fragmentIndex === 0 ? chordLabel(segment, song.showBeats) : '';
-          if (marker.length > columns) {
-            if (lyric || chord) flush();
-            wrap(marker, columns).forEach((part) => push({ text: '', chord: part, kind: 'lyric' })); marker = '';
-          }
-          const width = Math.max(fragment.length, marker.length + (marker && !segment.lyric.trim() ? 2 : 0));
-          if (lyric.length + width > columns && lyric.length) flush();
-          chord += marker.padEnd(width); lyric += fragment.padEnd(width);
-          if (fragmentIndex < fragments.length - 1) flush();
-        });
-      });
+    const available = Math.max(1, columns - prefix.length);
+    const content = lyricContent(line.segments, song.showBeats);
+    if (!content.text.trim() && content.anchors.length) {
+      for (const part of wrap(content.anchors.map((anchor) => anchor.label).join('  '), available)) {
+        const chord = prefix + part.trimEnd(); push({ text: '', chord, chordRows: [chord], kind: 'lyric' });
+      }
+      return;
+    }
+    const lyrics = wrapLyrics(content.text, available);
+    lyrics.forEach((row, index) => {
+      const anchors = content.anchors.filter((anchor) => anchorRow(lyrics, anchor.offset) === index);
+      const chunks = anchors.map((anchor) => wrap(anchor.label, available));
+      const layout = stackChordLabels(anchors.map((anchor, labelIndex) => ({ label: anchor.label,
+        x: Math.max(0, anchor.offset - row.start), width: Math.max(...chunks[labelIndex]!.map((part) => part.length)), height: chunks[labelIndex]!.length })), available, 1);
+      const tracks = Array.from({ length: layout.height }, () => Array.from({ length: available }, () => ' '));
+      layout.labels.forEach((label, labelIndex) => chunks[labelIndex]!.forEach((part, partIndex) => {
+        for (let character = 0; character < part.length; character++) tracks[label.top + partIndex]![label.x + character] = part[character]!;
+      }));
+      const chordRows = tracks.map((track) => (prefix + track.join('')).trimEnd());
+      if (layout.labels.some((label) => label.x !== label.anchorX)) {
+        const markers = Array.from({ length: available }, () => ' ');
+        for (const label of layout.labels) if (label.x !== label.anchorX) markers[Math.min(available - 1, label.anchorX)] = '│';
+        chordRows.push((prefix + markers.join('')).trimEnd());
+      }
+      push({ text: prefix + row.text.trimEnd(), chord: chordRows[0] ?? '', chordRows, kind: 'lyric' });
     });
-    flush();
   });
   return rows;
 }
@@ -54,7 +61,8 @@ export function paginateSongs(songs: readonly ExportSong[], fontSize: number): E
   songs.forEach((song) => {
     let rows: ExportRow[] = []; let used = 0;
     for (const row of exportRows(song, columns)) {
-      const units = row.chord ? 2 : 1;
+      const units = rowChordLines(row).length + 1;
+      if (units > capacity) throw new Error('A chord block exceeds page height');
       if (used + units > capacity) { pages.push({ songTitle: song.title, rows }); rows = []; used = 0; }
       rows.push(row); used += units;
       if (pages.length >= 100) throw new Error('Export exceeds 100 pages');
@@ -70,5 +78,5 @@ export function escapeHtml(text: string): string {
 export function songPagesHtml(pages: readonly ExportPage[], fontSize: number): string {
   const lineHeight = fontSize * 1.5;
   const pre = (text: string, color: string, bold: boolean) => `<pre style="margin:0;height:${lineHeight}pt;line-height:${lineHeight}pt;font-family:monospace;font-size:${fontSize}pt;color:${color};font-weight:${bold ? 700 : 400};white-space:pre">${escapeHtml(text) || ' '}</pre>`;
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:595pt 842pt;margin:0}html,body{margin:0;padding:0;background:white}.page{width:595pt;height:842pt;box-sizing:border-box;padding:32pt;position:relative;break-after:page;page-break-after:always;overflow:hidden}.page:last-child{break-after:auto;page-break-after:auto}</style></head><body>${pages.map((page, index) => `<section class="page">${page.rows.map((row) => `${row.chord ? pre(row.chord, '#8A4B24', true) : ''}${pre(row.text, row.kind === 'meta' ? '#666666' : '#201810', row.kind === 'title' || row.kind === 'section')}`).join('')}<div style="position:absolute;bottom:20pt;left:32pt;font:10pt monospace;color:#666">Cancionero · ${index + 1}/${pages.length}</div></section>`).join('')}</body></html>`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:595pt 842pt;margin:0}html,body{margin:0;padding:0;background:white}.page{width:595pt;height:842pt;box-sizing:border-box;padding:32pt;position:relative;break-after:page;page-break-after:always;overflow:hidden}.page:last-child{break-after:auto;page-break-after:auto}</style></head><body>${pages.map((page, index) => `<section class="page">${page.rows.map((row) => `${rowChordLines(row).map((line) => pre(line, '#8A4B24', true)).join('')}${pre(row.text, row.kind === 'meta' ? '#666666' : '#201810', row.kind === 'title' || row.kind === 'section')}`).join('')}<div style="position:absolute;bottom:20pt;left:32pt;font:10pt monospace;color:#666">Cancionero · ${index + 1}/${pages.length}</div></section>`).join('')}</body></html>`;
 }

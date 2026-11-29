@@ -11,7 +11,7 @@ import type { CapoOffset, MusicalKey } from '@/domain/music/types';
 import { parseChordPro } from '@/domain/music/chordpro-parser';
 import { transposeSong } from '@/domain/music/transpose';
 import { formatKey } from '@/domain/music/notation';
-import { paginateSongs, songPagesHtml, PAGE_HEIGHT, PAGE_WIDTH, type ExportPage } from '@/domain/songs/export-layout';
+import { paginateSongs, rowChordLines, songPagesHtml, PAGE_HEIGHT, PAGE_WIDTH, type ExportPage } from '@/domain/songs/export-layout';
 import { exportSongs } from '@/data/backup/song-transfer';
 import { ActionButton } from '@/shared/components/ActionButton';
 import { useAppStore } from '@/state/app-store';
@@ -81,7 +81,7 @@ export function SongShareModal({ songs, current, onClose, embedded = false, onBu
       {current && <ActionButton label={shownTone ? 'Usando tono mostrado · cambiar a original' : 'Usando tono original · cambiar a mostrado'} secondary disabled={busy} onPress={() => { setIndex(0); setShownTone((value) => !value); }} />}
       {shownTone && current && songs[0] && current.key.mode !== songs[0].originalKey.mode && <Text className="font-figtree text-mute">La exportación incluye la adaptación de modo. Revisa la melodía.</Text>}
       <View className="flex-row flex-wrap gap-2">{[10, 12, 14, 16].map((size) => <ActionButton key={size} label={`Letra ${size}${fontSize === size ? ' ✓' : ''}`} secondary disabled={busy} onPress={() => { setFontSize(size); setIndex(0); }} />)}</View>
-      {layout.error && <Text className="font-figtree text-ink">Esta selección supera 100 páginas. Reduce el tamaño de letra o comparte menos canciones.</Text>}
+      {layout.error && <Text className="font-figtree text-ink">La selección supera el espacio disponible por página o el límite de 100 páginas. Reduce el tamaño de letra o comparte menos canciones.</Text>}
       <View className="flex-row flex-wrap gap-2"><ActionButton label="Compartir PDF" disabled={busy || !page} onPress={() => { void run(async () => {
         const file = await Print.printToFileAsync({ html: songPagesHtml(layout.pages, fontSize), width: PAGE_WIDTH, height: PAGE_HEIGHT, margins: { top: 0, bottom: 0, left: 0, right: 0 } });
         const named = new File(Paths.cache, `cancionero-${Date.now()}.pdf`); await new File(file.uri).copy(named);
@@ -109,7 +109,7 @@ export function SongShareModal({ songs, current, onClose, embedded = false, onBu
 function PageContent({ page, fontSize }: { page: ExportPage; fontSize: number }) {
   const family = Platform.OS === 'ios' ? 'Menlo' : 'monospace';
   return <>{page.rows.map((row, index) => <View key={index}>
-    {!!row.chord && <Text allowFontScaling={false} numberOfLines={1} style={{ height: fontSize * 1.5, lineHeight: fontSize * 1.5, fontSize, fontFamily: family, fontWeight: 'bold', color: '#8A4B24', includeFontPadding: false }}>{row.chord}</Text>}
+    {rowChordLines(row).map((line, lineIndex) => <Text key={lineIndex} allowFontScaling={false} numberOfLines={1} style={{ height: fontSize * 1.5, lineHeight: fontSize * 1.5, fontSize, fontFamily: family, fontWeight: 'bold', color: '#8A4B24', includeFontPadding: false }}>{line}</Text>)}
     <Text allowFontScaling={false} numberOfLines={1} style={{ height: fontSize * 1.5, lineHeight: fontSize * 1.5, fontSize, fontFamily: family, fontWeight: row.kind === 'title' || row.kind === 'section' ? 'bold' : 'normal', color: row.kind === 'meta' ? '#666666' : '#201810', includeFontPadding: false }}>{row.text || ' '}</Text>
   </View>)}</>;
 }

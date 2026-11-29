@@ -34,5 +34,5 @@ export function serializeAnnotatedChord(value: AnnotatedChord): string {
 }
 export function chordLabel(segment: ChordSegment, showBeats = false): string {
   if (!segment.chord) return '';
-  return `${segment.chord}${segment.alternative ? ` (o ${segment.alternative})` : ''}${showBeats && segment.beats ? ` · ${segment.beats} t` : ''}${segment.hits ? ` · ${segment.hits <= 8 ? 'x'.repeat(segment.hits) : `${segment.hits} golpes`}` : ''}${segment.annotation ? ` · ${segment.annotation}` : ''}`;
+  return `${segment.chord}${segment.hits ? segment.hits <= 8 ? 'x'.repeat(segment.hits) : ` (${segment.hits} golpes)` : ''}${segment.alternative ? ` (o ${segment.alternative})` : ''}${showBeats && segment.beats ? ` · ${segment.beats} t` : ''}${segment.annotation ? ` · ${segment.annotation}` : ''}`;
 }
