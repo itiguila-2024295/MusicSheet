@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Animated, BackHandler, FlatList, Pressable, Text, View, useAnimatedValue } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { songRepository } from '@/data/repositories/sqlite-song-repository';
-import { Camera, Plus } from 'lucide-react-native';
+import { Camera, Check, Plus, Trash2, X } from 'lucide-react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReducedMotion } from 'react-native-reanimated';
 import type { LibraryFilter } from '@/domain/songs/types';
@@ -56,6 +56,7 @@ export function LibraryScreen() {
   };
   const router = useRouter();
   const theme = useTheme();
+  const allVisibleSelected = selectedIds !== null && !!songs.length && songs.every((song) => selectedIds.has(song.id));
   const insets = useSafeAreaInsets();
   const onScroll = useTabBarScroll();
   const collapsed = useAppStore((state) => state.tabBarCollapsed);
@@ -65,19 +66,24 @@ export function LibraryScreen() {
     Animated.timing(fabBottom, { toValue: collapsed ? 70 : 88, duration: reducedMotion ? 0 : 300, useNativeDriver: false }).start();
   }, [collapsed, fabBottom, reducedMotion]);
   return <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-bg">
-    <View className="flex-row items-center justify-between px-[18px] pb-2 pt-[18px]">
-      <Text accessibilityRole="header" className="font-newsreader-semibold text-[24px] text-ink">{selectedIds !== null ? `${selectedIds.size} ${selectedIds.size === 1 ? 'seleccionada' : 'seleccionadas'}` : 'Mis canciones'}</Text>
+    {selectedIds !== null ? <View className="mx-[18px] mb-2 mt-[18px] min-h-[56px] flex-row items-center gap-1 rounded-2xl border border-line bg-accsoft px-1">
+      <Pressable accessibilityRole="button" accessibilityLabel="Cancelar selección" disabled={deleting} onPress={cancelSelection} className="h-11 w-11 items-center justify-center"><X size={20} color={theme.ink} /></Pressable>
+      <Text accessibilityRole="header" accessibilityLiveRegion="polite" numberOfLines={1} className="min-w-0 flex-1 font-figtree-semibold text-[15px] text-ink">{selectedIds.size} {selectedIds.size === 1 ? 'seleccionada' : 'seleccionadas'}</Text>
+      <Pressable accessibilityRole="checkbox" accessibilityLabel={allVisibleSelected ? 'Deseleccionar todas las visibles' : 'Seleccionar todas las visibles'} accessibilityState={{ checked: allVisibleSelected, disabled: deleting || loading || failed || !songs.length }}
+        disabled={deleting || loading || failed || !songs.length} onPress={() => setSelectedIds(allVisibleSelected ? new Set() : new Set(songs.map((song) => song.id)))} className="h-11 w-11 items-center justify-center">
+        <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: theme.acc, backgroundColor: allVisibleSelected ? theme.acc : theme.surf }} className="items-center justify-center">{allVisibleSelected && <Check size={15} strokeWidth={2.5} color={theme.onacc} />}</View>
+      </Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel={deleting ? 'Eliminando canciones' : selectedIds.size === 1 ? 'Eliminar 1 canción seleccionada' : `Eliminar ${selectedIds.size} canciones seleccionadas`} accessibilityState={{ disabled: deleting || !selectedIds.size }} disabled={deleting || !selectedIds.size} onPress={requestDelete}
+        className={`h-11 w-11 items-center justify-center rounded-xl ${deleting || !selectedIds.size ? 'opacity-40' : 'bg-acc'}`}><Trash2 size={20} color={deleting || !selectedIds.size ? theme.mute : theme.onacc} /></Pressable>
+    </View> : <View className="flex-row items-center justify-between px-[18px] pb-2 pt-[18px]">
+      <Text accessibilityRole="header" className="font-newsreader-semibold text-[24px] text-ink">Mis canciones</Text>
       <IconButton label="Escanear hoja" onPress={() => router.push('/scanner')}>
         <Camera size={20} strokeWidth={1.8} color={theme.ink} />
       </IconButton>
-    </View>
+    </View>}
     {!deleting && <><LibrarySearch value={text} onChange={changeSearch} />
     <LibraryFilters value={filter} onChange={changeFilter} /></>}
-    <View className="mx-[18px] mb-2 gap-2">{selectedIds !== null ? <>
-      <ActionButton label="Seleccionar todas las visibles" secondary disabled={deleting || loading || failed || !songs.length} onPress={() => setSelectedIds(new Set(songs.map((song) => song.id)))} />
-      <View className="flex-row justify-between gap-2"><ActionButton label="Cancelar" secondary disabled={deleting} onPress={cancelSelection} />
-        <ActionButton label={deleting ? 'Eliminando…' : `Eliminar (${selectedIds.size})`} disabled={deleting || !selectedIds.size} onPress={requestDelete} /></View>
-    </> : <ActionButton label="Compartir / Exportar canciones" secondary onPress={() => setSelecting(true)} />}</View>
+    {selectedIds === null && <View className="mx-[18px] mb-2"><ActionButton label="Compartir / Exportar canciones" secondary onPress={() => setSelecting(true)} /></View>}
     {loading ? <ScreenState loading message="Buscando canciones…" /> : failed ?
       <ScreenState message="No se pudo cargar el repertorio." onRetry={retry} /> :
       <FlatList data={songs} keyExtractor={(song) => song.id} onScroll={onScroll} scrollEventThrottle={16}
