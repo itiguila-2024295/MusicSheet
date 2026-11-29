@@ -95,6 +95,12 @@ it('rolls back all selected deletions and cascades when a later deletion fails',
   expect(context.raw!.prepare('SELECT id FROM setlist_items').all()).toHaveLength(1);
   expect(context.raw!.prepare("SELECT song_id FROM songs_fts WHERE songs_fts MATCH 'Casa'").all()).toHaveLength(1);
 });
+
+it('keeps recents monotonic when deferred open writes finish out of order', async () => {
+  await songRepository.markOpened('original', 300);
+  await songRepository.markOpened('original', 200);
+  expect((await songRepository.get('original'))?.lastOpenedAt).toBe(300);
+});
 it('keeps normalized backup duplicates and reconnects imported lists to the local song', () => {
   const text = backupText([{ ...original, id: 'remote', title: 'RIO ARRIBA', artist: ' ANA ' }]);
   const plan = prepareBackupImport(`\uFEFF${text}`);

@@ -1,5 +1,7 @@
 import { Stack } from 'expo-router';
+import { useTheme } from '@/theme/use-theme';
 
 export default function LibraryLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  const theme = useTheme();
+  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.bg } }} />;
 }

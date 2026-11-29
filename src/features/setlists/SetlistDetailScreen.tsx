@@ -10,6 +10,7 @@ import { ScreenState } from '@/shared/components/ScreenState';
 import { useAppStore } from '@/state/app-store';
 import { SongPicker } from './SongPicker';
 import { ItemSettings } from './ItemSettings';
+import { useNavigationProbe } from '../navigation/use-navigation-probe';
 
 export function SetlistDetailScreen() {
   const { setlistId } = useLocalSearchParams<{ setlistId: string }>();
@@ -22,6 +23,7 @@ export function SetlistDetailScreen() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [editing, setEditing] = useState<SessionEntry | null>(null);
   const [name, setName] = useState('');
+  const onScreenLayout = useNavigationProbe('setlist', loading ? 'loading' : failed || !list ? 'error' : 'ready');
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const request = useMemo(() => ({ id: setlistId }), [setlistId]);
@@ -57,14 +59,14 @@ export function SetlistDetailScreen() {
     catch { Alert.alert('No se pudo eliminar', 'Inténtalo de nuevo.'); }
     finally { lock.current = false; setBusy(false); }
   };
-  if (loading) return <ScreenState loading message="Preparando setlist…" />;
+  if (loading) return <ScreenState onLayout={onScreenLayout} loading message="Preparando setlist…" />;
   if (failed || !list) return <ScreenState message="Este setlist no está disponible." onRetry={() => router.replace('/setlists')} />;
   const start = () => {
     if (busy || !entries[0]) return;
     useAppStore.getState().startSession(list.id, list.name, entries, entries[0].item.id);
     router.push({ pathname: '/stage/[setlistId]', params: { setlistId: list.id } });
   };
-  return <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-bg">
+  return <SafeAreaView onLayout={onScreenLayout} edges={['top', 'left', 'right']} className="flex-1 bg-bg">
     <View className="gap-3 p-[18px]">
       <View className="flex-row items-center justify-between gap-3"><ActionButton label="Volver" secondary onPress={() => router.back()} />
         <Text className="flex-1 font-newsreader-semibold text-[24px] text-ink">Preparar setlist</Text></View>

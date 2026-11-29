@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Alert, Animated, Pressable, StyleSheet, Text, View, useAnimatedValue } from 'react-native';
+import { Alert, Animated, Platform, Pressable, StyleSheet, Text, View, useAnimatedValue } from 'react-native';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { BlurView } from 'expo-blur';
 import { Camera, ListMusic, Music, SlidersHorizontal } from 'lucide-react-native';
@@ -33,9 +33,8 @@ export function FloatingTabBar({ state, emitter, navigateToTab, blurTarget }: Bo
     padding: progress.interpolate({ inputRange: [0, 1], outputRange: [6, 4] }),
     boxShadow: '0px 8px 24px rgba(0,0,0,0.16)',
   }}>
-    <BlurView tint={theme.colorScheme} intensity={36} blurMethod={blurTarget ? 'dimezisBlurViewSdk31Plus' : 'none'}
-      {...(blurTarget ? { blurTarget } : {})} style={StyleSheet.absoluteFill} />
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: theme.surf + 'B8' }]} />
+    {Platform.OS === 'ios' && blurTarget && <BlurView tint={theme.colorScheme} intensity={36} blurTarget={blurTarget} style={StyleSheet.absoluteFill} />}
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: theme.surf + (Platform.OS === 'ios' ? 'B8' : 'EE') }]} />
     <View style={{ flexDirection: 'row', gap: 2 }}>
       {items.map(({ key, label, icon: Icon, available }) => <Pressable key={key} accessibilityRole="tab"
         accessibilityLabel={label} accessibilityState={{ selected: key === active }}

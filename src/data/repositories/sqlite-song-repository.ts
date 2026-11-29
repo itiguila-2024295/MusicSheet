@@ -58,7 +58,7 @@ export const songRepository: SongRepository = {
   async markOpened(id, openedAt) {
     validateId(id);
     if (!Number.isSafeInteger(openedAt) || openedAt < 0) throw new RangeError('Invalid timestamp');
-    await database.update(songs).set({ lastOpenedAt: openedAt }).where(eq(songs.id, id));
+    await database.update(songs).set({ lastOpenedAt: sql`max(coalesce(${songs.lastOpenedAt}, 0), ${openedAt})` }).where(eq(songs.id, id));
   },
   async delete(id) {
     validateId(id);

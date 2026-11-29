@@ -19,9 +19,14 @@ export function useViewerSong(id: string | undefined) {
       const result = request.id ? await songRepository.get(request.id) : null;
       if (!active) return;
       if (result) {
-        await songRepository.markOpened(result.id, Date.now());
-        if (!active) return;
         useAppStore.getState().openSong(result);
+        // Recents metadata must not hold the readable screen behind a write.
+        const openedAt = Date.now();
+        requestIdleCallback(() => {
+          void songRepository.markOpened(result.id, openedAt).catch(() => {
+            console.warn('[CancioneroNavigation] recent-write-failed');
+          });
+        }, { timeout: 1000 });
       }
       setSong(result);
       setLoading(false);

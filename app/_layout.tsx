@@ -12,15 +12,19 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import { DatabaseProvider } from '@/data/database/DatabaseProvider';
 import { ScreenState } from '@/shared/components/ScreenState';
+import { useTheme } from '@/theme/use-theme';
 
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const theme = useTheme();
   const [loaded, error] = useFonts({ Newsreader_500Medium, Newsreader_600SemiBold, Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold });
-  useEffect(() => { if (loaded || error) void SplashScreen.hideAsync(); }, [loaded, error]);
+  useEffect(() => { if (error) void SplashScreen.hideAsync().catch(() => undefined); }, [error]);
   if (!loaded && !error) return null;
   return <SafeAreaProvider><ThemeProvider>
     {error ? <ScreenState message="No se pudieron cargar las fuentes. Vuelve a abrir la aplicación." /> :
-      <DatabaseProvider><Stack screenOptions={{ headerShown: false }} /></DatabaseProvider>}
+      <DatabaseProvider><Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.bg } }}>
+        <Stack.Screen name="stage/[setlistId]" options={{ contentStyle: { backgroundColor: '#000000' } }} />
+      </Stack></DatabaseProvider>}
   </ThemeProvider></SafeAreaProvider>;
 }

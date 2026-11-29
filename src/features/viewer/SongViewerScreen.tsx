@@ -24,6 +24,7 @@ import { ModeToggle } from './ModeToggle';
 import { PianoKeySelector } from './PianoKeySelector';
 import { useAutoScroll } from './use-auto-scroll';
 import { useViewerSong } from './use-viewer-song';
+import { useNavigationProbe } from '../navigation/use-navigation-probe';
 
 export function SongViewerScreen() {
   const params = useLocalSearchParams<{ songId: string }>();
@@ -42,12 +43,13 @@ export function SongViewerScreen() {
   const [sharing, setSharing] = useState(false);
   const [savingFavorite, setSavingFavorite] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
+  const onScreenLayout = useNavigationProbe('song', loading ? 'loading' : failed || !song || !key ? 'error' : 'ready');
   const parsed = useMemo(() => parseChordPro(song?.chordPro ?? ''), [song?.chordPro]);
   const display = useMemo(() => song && key ? transposeSong(parsed.lines, {
     originalKey: song.originalKey, soundingKey: key, capoOffset: capo, notation,
   }) : { lines: [], preservedChords: [] }, [parsed, song, key, capo, notation]);
-  if (loading) return <ScreenState loading message="Abriendo canción…" />;
-  if (failed) return <ScreenState message="No se pudo abrir la canción." onRetry={retry} />;
+  if (loading) return <ScreenState onLayout={onScreenLayout} loading message="Abriendo canción…" />;
+  if (failed) return <ScreenState onLayout={onScreenLayout} message="No se pudo abrir la canción." onRetry={retry} />;
   if (!song || !key) return <ScreenState message="Esta canción ya no está en tu repertorio." onRetry={() => router.replace('/')} />;
 
   const toggleFavorite = async () => {
@@ -59,7 +61,7 @@ export function SongViewerScreen() {
     } catch { Alert.alert('Favoritas', 'No se pudo guardar el cambio. Inténtalo otra vez.'); }
     finally { setSavingFavorite(false); }
   };
-  return <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-bg">
+  return <SafeAreaView onLayout={onScreenLayout} edges={['top', 'left', 'right']} className="flex-1 bg-bg">
     <View className="flex-row items-center justify-between gap-2 px-[18px] pb-2 pt-[18px]">
       <IconButton label="Volver" onPress={() => router.canGoBack() ? router.back() : router.replace('/')}><ChevronLeft size={20} color={theme.ink} strokeWidth={1.8} /></IconButton>
       <Text className="flex-1 text-center font-newsreader-semibold text-[18px] text-ink">Tono {formatKey(key, notation)}{capo ? ` · cejilla ${capo}` : ''}</Text>

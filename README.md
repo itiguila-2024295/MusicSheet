@@ -61,6 +61,12 @@ compact contextual toolbar. Stage Mode prioritizes reading with a compact,
 hideable navigation row, saved control visibility and voice activation removed
 while voice work is paused. See [compact stage and selection UX](docs/compact-stage-and-selection-ux.md).
 
+Version 0.4.4 uses ordinary Android tab containers for native-stack compatibility,
+applies the saved theme to navigation surfaces, and retains a dark startup splash
+until initialization completes. Bounded text-metric reuse and deferred recents
+writes reduce repeated opening work. See
+[navigation stability and reading performance](docs/navigation-stability-and-reading-performance.md).
+
 ## Development
 
 Use Node.js 24 LTS and npm. The lockfile pins the dependency graph. Expo's native

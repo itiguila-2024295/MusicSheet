@@ -1,2 +1,6 @@
 import { Stack } from 'expo-router';
-export default function SetlistsLayout() { return <Stack screenOptions={{ headerShown: false }} />; }
+import { useTheme } from '@/theme/use-theme';
+export default function SetlistsLayout() {
+  const theme = useTheme();
+  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.bg } }} />;
+}
