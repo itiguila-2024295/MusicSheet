@@ -43,6 +43,15 @@ Structured scanner drafts validate exact lyric anchors and expose review
 warnings with an enlarged source-photo reference. See
 [musical annotations and scanning](docs/musical-annotations-and-scanning.md).
 
+Version 0.4 opens existing songs in tactile mode and adds hold-and-drag chord
+movement with letter snapping, collision review and local undo. Advanced source
+editing remains optional. See [tactile chord movement](docs/tactile-chord-movement.md).
+
+Version 0.4.1 separates lyric flow from chord label width, preserving natural
+word spacing at every reading size. Compact strike labels such as `Dxxx` and
+collision lanes also apply to Stage Mode and PDF/PNG exports. See
+[natural lyric layout](docs/natural-lyric-layout.md).
+
 ## Development
 
 Use Node.js 24 LTS and npm. The lockfile pins the dependency graph. Expo's native
