@@ -67,6 +67,11 @@ until initialization completes. Bounded text-metric reuse and deferred recents
 writes reduce repeated opening work. See
 [navigation stability and reading performance](docs/navigation-stability-and-reading-performance.md).
 
+Version 0.4.5 adds theme-aware application dialogs and a scanner shortcut under
+Nueva canción, without changing the setlist song-picking flow. See
+[themed dialogs](docs/themed-dialogs.md). The Android test APK supports ARM32 and
+ARM64 and uses versionCode 12.
+
 ## Development
 
 Use Node.js 24 LTS and npm. The lockfile pins the dependency graph. Expo's native
