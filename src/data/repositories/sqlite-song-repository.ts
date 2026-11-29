@@ -1,10 +1,10 @@
-import { and, desc, eq, isNotNull, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { randomUUID } from 'expo-crypto';
-import { extractLyrics } from '@/domain/music/chordpro-parser';
-import type { SongRepository } from '@/domain/songs/repository';
-import type { Song, SongDraft, SongQuery } from '@/domain/songs/types';
+import { extractLyrics } from '../../domain/music/chordpro-parser';
+import type { SongRepository } from '../../domain/songs/repository';
+import type { Song, SongDraft, SongQuery } from '../../domain/songs/types';
 import { database } from '../database/client';
-import { songs } from '../database/schema';
+import { songs, setlists, setlistItems } from '../database/schema';
 import { songDraftSchema, songSchema } from '../validation/song-schema';
 import { buildSearchExpression } from './search-expression';
 
@@ -63,5 +63,19 @@ export const songRepository: SongRepository = {
   async delete(id) {
     validateId(id);
     await database.delete(songs).where(eq(songs.id, id));
+  },
+  async deleteMany(ids) {
+    ids.forEach(validateId);
+    const unique = [...new Set(ids)];
+    if (!unique.length) return;
+    database.transaction((tx) => {
+      // Bound SQLite parameters while keeping every batch in the same transaction.
+      for (let start = 0; start < unique.length; start += 400) {
+        const batch = unique.slice(start, start + 400);
+        const affected = tx.select({ id: setlistItems.setlistId }).from(setlistItems).where(inArray(setlistItems.songId, batch)).all();
+        for (const id of new Set(affected.map((row) => row.id))) tx.update(setlists).set({ updatedAt: Date.now() }).where(eq(setlists.id, id)).run();
+        tx.delete(songs).where(inArray(songs.id, batch)).run();
+      }
+    });
   },
 };

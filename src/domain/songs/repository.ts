@@ -8,4 +8,5 @@ export interface SongRepository {
   setFavorite(id: string, favorite: boolean): Promise<void>;
   markOpened(id: string, openedAt: number): Promise<void>;
   delete(id: string): Promise<void>;
+  deleteMany(ids: readonly string[]): Promise<void>;
 }

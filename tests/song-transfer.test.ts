@@ -7,6 +7,7 @@ import { parseSongPackage } from '../src/data/validation/song-package-schema';
 import type { Song } from '../src/domain/songs/types';
 import { loadPreferences, savePreferences } from '../src/data/repositories/sqlite-preferences-repository';
 import { applyBackupImport, importBackup, prepareBackupImport } from '../src/data/backup/backup-service';
+import { songRepository } from '../src/data/repositories/sqlite-song-repository';
 const context = vi.hoisted(() => ({ raw: null as DatabaseSync | null }));
 vi.mock('expo-crypto', () => ({ randomUUID: () => globalThis.crypto.randomUUID() }));
 vi.mock('expo-sqlite', () => ({ SQLiteDatabase: class {} }));
@@ -68,6 +69,25 @@ function backupText(incoming: readonly Song[]) {
       position, soundingKey: { tonic: 'F', mode: 'major' }, capoOffset: 2 })),
   });
 }
+it('deletes selected songs and their repeated entries while retaining every setlist and unselected song', async () => {
+  const keep = await songRepository.create({ title: 'Conservar', artist: '', chordPro: '[G]Luz', originalKey: { tonic: 'G', mode: 'major' } });
+  const remove = await songRepository.create({ title: 'Eliminar', artist: '', chordPro: '[D]Otra', originalKey: { tonic: 'D', mode: 'major' } });
+  context.raw!.prepare("INSERT INTO setlist_items(id,setlist_id,song_id,position) VALUES ('keep','list',?,1),('remove','list',?,2),('repeat','list','original',3)").run(keep.id, remove.id);
+  context.raw!.exec("INSERT INTO setlists VALUES ('empty','Vacío',1,1); INSERT INTO setlist_items(id,setlist_id,song_id,position) VALUES ('last','empty','original',0)");
+  await songRepository.deleteMany(['original', remove.id, 'original']);
+  expect(context.raw!.prepare('SELECT id FROM songs').all().map((row) => row.id)).toEqual([keep.id]);
+  expect(context.raw!.prepare('SELECT id FROM setlists ORDER BY id').all().map((row) => row.id)).toEqual(['empty', 'list']);
+  expect(context.raw!.prepare('SELECT id FROM setlist_items').all().map((row) => row.id)).toEqual(['keep']);
+  expect(context.raw!.prepare("SELECT song_id FROM songs_fts WHERE songs_fts MATCH 'Casa'").all()).toHaveLength(0);
+});
+it('rolls back all selected deletions and cascades when a later deletion fails', async () => {
+  const other = await songRepository.create({ title: 'Protegida', artist: '', chordPro: '[G]Luz', originalKey: { tonic: 'G', mode: 'major' } });
+  context.raw!.exec(`CREATE TRIGGER prevent_delete BEFORE DELETE ON songs WHEN OLD.id != 'original' BEGIN SELECT RAISE(ABORT, 'fixture failure'); END`);
+  await expect(songRepository.deleteMany(['original', other.id])).rejects.toThrow();
+  expect(context.raw!.prepare('SELECT id FROM songs').all()).toHaveLength(2);
+  expect(context.raw!.prepare('SELECT id FROM setlist_items').all()).toHaveLength(1);
+  expect(context.raw!.prepare("SELECT song_id FROM songs_fts WHERE songs_fts MATCH 'Casa'").all()).toHaveLength(1);
+});
 it('keeps normalized backup duplicates and reconnects imported lists to the local song', () => {
   const text = backupText([{ ...original, id: 'remote', title: 'RIO ARRIBA', artist: ' ANA ' }]);
   const plan = prepareBackupImport(`\uFEFF${text}`);

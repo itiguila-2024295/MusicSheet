@@ -1,8 +1,9 @@
 import { SongShareWorkflow } from '../sharing/SongShareWorkflow';
 import { ActionButton } from '@/shared/components/ActionButton';
-import { useEffect, useState } from 'react';
-import { Animated, FlatList, Pressable, Text, View, useAnimatedValue } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, Animated, BackHandler, FlatList, Pressable, Text, View, useAnimatedValue } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { songRepository } from '@/data/repositories/sqlite-song-repository';
 import { Camera, Plus } from 'lucide-react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -19,9 +20,40 @@ import { useLibrary } from './use-library';
 
 export function LibraryScreen() {
   const [selecting, setSelecting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string> | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const deleteLock = useRef(false);
   const [text, setText] = useState('');
   const [filter, setFilter] = useState<LibraryFilter>('all');
   const { songs, loading, failed, retry } = useLibrary(text, filter);
+  const cancelSelection = useCallback(() => { if (!deleteLock.current) setSelectedIds(null); }, []);
+  useFocusEffect(useCallback(() => {
+    const handler = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (selectedIds !== null) { cancelSelection(); return true; }
+      return false;
+    });
+    return () => handler.remove();
+  }, [selectedIds, cancelSelection]));
+  const changeSearch = (value: string) => { cancelSelection(); setText(value); };
+  const changeFilter = (value: LibraryFilter) => { cancelSelection(); setFilter(value); };
+  const toggleSong = (id: string) => setSelectedIds((previous) => {
+    const next = new Set(previous); if (next.has(id)) next.delete(id); else next.add(id); return next;
+  });
+  const requestDelete = () => {
+    const ids = [...(selectedIds ?? [])];
+    if (!ids.length || deleteLock.current) return;
+    Alert.alert(ids.length === 1 ? '¿Eliminar esta canción?' : `¿Eliminar estas ${ids.length} canciones?`,
+      'Se eliminarán del repertorio y se quitarán de los setlists donde aparezcan. Los setlists y sus demás canciones se conservarán, aunque queden vacíos. Esta acción no se puede deshacer.', [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Eliminar', style: 'destructive', onPress: () => {
+          if (deleteLock.current) return;
+          deleteLock.current = true; setDeleting(true);
+          void songRepository.deleteMany(ids).then(() => { setSelectedIds(null); retry(); }).catch(() => {
+            Alert.alert('No se pudieron eliminar las canciones', 'No se aplicó la eliminación. Intenta de nuevo.');
+          }).finally(() => { deleteLock.current = false; setDeleting(false); });
+        } },
+      ]);
+  };
   const router = useRouter();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -34,27 +66,34 @@ export function LibraryScreen() {
   }, [collapsed, fabBottom, reducedMotion]);
   return <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-bg">
     <View className="flex-row items-center justify-between px-[18px] pb-2 pt-[18px]">
-      <Text accessibilityRole="header" className="font-newsreader-semibold text-[24px] text-ink">Mis canciones</Text>
+      <Text accessibilityRole="header" className="font-newsreader-semibold text-[24px] text-ink">{selectedIds !== null ? `${selectedIds.size} ${selectedIds.size === 1 ? 'seleccionada' : 'seleccionadas'}` : 'Mis canciones'}</Text>
       <IconButton label="Escanear hoja" onPress={() => router.push('/scanner')}>
         <Camera size={20} strokeWidth={1.8} color={theme.ink} />
       </IconButton>
     </View>
-    <LibrarySearch value={text} onChange={setText} />
-    <LibraryFilters value={filter} onChange={setFilter} />
-    <View className="mx-[18px] mb-2"><ActionButton label="Compartir / Exportar canciones" secondary onPress={() => setSelecting(true)} /></View>
+    {!deleting && <><LibrarySearch value={text} onChange={changeSearch} />
+    <LibraryFilters value={filter} onChange={changeFilter} /></>}
+    <View className="mx-[18px] mb-2 gap-2">{selectedIds !== null ? <>
+      <ActionButton label="Seleccionar todas las visibles" secondary disabled={deleting || loading || failed || !songs.length} onPress={() => setSelectedIds(new Set(songs.map((song) => song.id)))} />
+      <View className="flex-row justify-between gap-2"><ActionButton label="Cancelar" secondary disabled={deleting} onPress={cancelSelection} />
+        <ActionButton label={deleting ? 'Eliminando…' : `Eliminar (${selectedIds.size})`} disabled={deleting || !selectedIds.size} onPress={requestDelete} /></View>
+    </> : <ActionButton label="Compartir / Exportar canciones" secondary onPress={() => setSelecting(true)} />}</View>
     {loading ? <ScreenState loading message="Buscando canciones…" /> : failed ?
       <ScreenState message="No se pudo cargar el repertorio." onRetry={retry} /> :
       <FlatList data={songs} keyExtractor={(song) => song.id} onScroll={onScroll} scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 110 + insets.bottom, flexGrow: 1 }}
         ListEmptyComponent={<View className="flex-1 justify-center"><ScreenState message={text ? 'No encontramos canciones con esa búsqueda.' : filter === 'favorites' ? 'Aún no tienes canciones favoritas.' : filter === 'recent' ? 'Las canciones que abras aparecerán aquí.' : 'Tu repertorio está vacío.'} /></View>}
-        renderItem={({ item }) => <SongRow song={item} onPress={() => router.push({ pathname: '/songs/[songId]', params: { songId: item.id } })} />} />}
+        extraData={selectedIds}
+        renderItem={({ item }) => <SongRow song={item} selecting={selectedIds !== null} selected={selectedIds?.has(item.id) ?? false} disabled={deleting}
+          onLongPress={() => { if (selectedIds === null) setSelectedIds(new Set([item.id])); }}
+          onPress={() => selectedIds !== null ? toggleSong(item.id) : router.push({ pathname: '/songs/[songId]', params: { songId: item.id } })} />} />}
     {selecting && <SongShareWorkflow onClose={() => setSelecting(false)} />}
-    <Animated.View style={{ position: 'absolute', right: 18, bottom: Animated.add(fabBottom, insets.bottom) }}>
+    {selectedIds === null && <Animated.View style={{ position: 'absolute', right: 18, bottom: Animated.add(fabBottom, insets.bottom) }}>
       <Pressable accessibilityRole="button" onPress={() => router.push('/editor/new')}
         className="flex-row items-center gap-2 rounded-[16px] bg-acc px-4 py-3">
         <Plus size={20} strokeWidth={1.8} color={theme.onacc} />
         <Text className="font-figtree-semibold text-[14px] text-onacc">Nueva canción</Text>
       </Pressable>
-    </Animated.View>
+    </Animated.View>}
   </SafeAreaView>;
 }
