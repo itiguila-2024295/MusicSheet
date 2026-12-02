@@ -12,12 +12,12 @@ export function parseChordPro(source: string): ParsedSong {
       if (name === 'start_of_repeat') {
         const count = Number(directive[2]);
         if (!Number.isInteger(count) || count < 2 || count > 64 || repeatDepth >= 4) issues.push({ line: index + 1, message: 'Invalid repeat count or nesting' });
-        else { repeatDepth++; lines.push({ type: 'section', sectionTitle: `Repetir ×${count}`, segments: [], repeatDepth }); }
+        else { repeatDepth++; lines.push({ type: 'section', sectionTitle: `Repetir ×${count}`, segments: [], repeatDepth, repeatBoundary: { type: 'start', count } }); }
         continue;
       }
       if (name === 'end_of_repeat') {
         if (!repeatDepth) issues.push({ line: index + 1, message: 'Repeat end without start' });
-        else { lines.push({ type: 'section', sectionTitle: 'Fin de repetición', segments: [], repeatDepth }); repeatDepth--; }
+        else { lines.push({ type: 'section', sectionTitle: 'Fin de repetición', segments: [], repeatDepth, repeatBoundary: { type: 'end' } }); repeatDepth--; }
         continue;
       }
       if (name === 'comment' || name === 'c' || name === 'start_of_chorus' || name === 'soc' || name === 'start_of_verse' || name === 'sov') {

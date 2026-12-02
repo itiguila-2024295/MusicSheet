@@ -1,12 +1,13 @@
 import { AppModal as Modal } from '@/shared/components/AppDialog';
 import { useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Song } from '@/domain/songs/types';
 import { LibrarySearch } from '../library/LibrarySearch';
 import { useLibrary } from '../library/use-library';
 import { ActionButton } from '@/shared/components/ActionButton';
 import { ScreenState } from '@/shared/components/ScreenState';
+import { SongRow } from '../library/SongRow';
 export function SongSelection({ onClose, onConfirm, embedded = false }: { embedded?: boolean; onClose: () => void; onConfirm: (songs: readonly Song[]) => void }) {
   const [query, setQuery] = useState(''); const { songs, loading, failed, retry } = useLibrary(query, 'all');
   const [selected, setSelected] = useState<readonly Song[]>([]);
@@ -17,11 +18,9 @@ export function SongSelection({ onClose, onConfirm, embedded = false }: { embedd
       <View className="flex-row flex-wrap gap-2"><ActionButton label="Cancelar" secondary onPress={onClose} /><ActionButton label={`Continuar (${selected.length})`} disabled={!selected.length} onPress={() => onConfirm(selected)} /></View>
     </View><LibrarySearch value={query} onChange={setQuery} />
     {loading ? <ScreenState loading message="Buscando canciones…" /> : failed ? <ScreenState message="No se pudo cargar el repertorio." onRetry={retry} /> :
-      <FlatList data={songs} keyExtractor={(song) => song.id} contentContainerStyle={{ padding: 18 }} extraData={selected} renderItem={({ item }) => {
+      <FlatList data={songs} keyExtractor={(song) => song.id} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 18 }} extraData={selected} renderItem={({ item }) => {
         const checked = selected.some((song) => song.id === item.id);
-        return <Pressable accessibilityRole="checkbox" accessibilityState={{ checked }} onPress={() => toggle(item)} className="mb-2 rounded-xl border border-line bg-surf p-3">
-          <Text className="font-figtree-semibold text-ink">{checked ? '✓ ' : ''}{item.title}</Text><Text className="font-figtree text-mute">{item.artist}</Text>
-        </Pressable>;
+        return <SongRow song={item} selecting selected={checked} disabled={!checked && selected.length >= 50} onPress={() => toggle(item)} />;
       }} />}
   </SafeAreaView></>;
   return embedded ? content : <Modal visible animationType="slide" onRequestClose={onClose}>{content}</Modal>;

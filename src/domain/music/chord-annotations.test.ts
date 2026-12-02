@@ -32,9 +32,10 @@ it('preserves instrumental runs and repeat bounds through transposition and expo
   const parsed = parseChordPro(source);
   expect(parsed.issues).toEqual([]); expect(parsed.lines[2]?.repeatDepth).toBe(1);
   const rows = exportRows({ title: 'Ensayo', artist: '', keyLabel: 'G', lines: parsed.lines }, 50);
-  expect(rows.some((row) => row.text.includes('Repetir ×2'))).toBe(true);
+  expect(parsed.lines.some((line) => line.type === 'section' && line.sectionTitle === 'Repetir ×2')).toBe(true);
+  expect(rows.some((row) => row.text.endsWith('] ×2'))).toBe(true);
   expect(rows.some((row) => row.chord.includes('xxxx'))).toBe(true);
-  expect(rows.some((row) => row.text.startsWith('│'))).toBe(true);
+  expect(rows.some((row) => row.text.startsWith('['))).toBe(true);
   expect(rows.some((row) => /G\s+D/.test(row.chord))).toBe(true);
   expect(parseChordPro('{end_of_repeat}').issues).not.toHaveLength(0);
   expect(parseChordPro('{start_of_repeat: 2}\n[G]Luz').issues).not.toHaveLength(0);

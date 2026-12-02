@@ -1,7 +1,9 @@
+import { ExportSheet } from './ExportSheet';
+import { exportFonts } from './export-fonts';
 import { AppAlert as Alert } from '@/shared/components/app-dialog-store';
 import { AppModal as Modal } from '@/shared/components/AppDialog';
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { File, Paths } from 'expo-file-system';
 import * as Print from 'expo-print';
@@ -13,7 +15,7 @@ import type { CapoOffset, MusicalKey } from '@/domain/music/types';
 import { parseChordPro } from '@/domain/music/chordpro-parser';
 import { transposeSong } from '@/domain/music/transpose';
 import { formatKey } from '@/domain/music/notation';
-import { paginateSongs, rowChordLines, songPagesHtml, PAGE_HEIGHT, PAGE_WIDTH, type ExportPage } from '@/domain/songs/export-layout';
+import { paginateSongs, songPagesHtml, PAGE_HEIGHT, PAGE_WIDTH } from '@/domain/songs/export-layout';
 import { exportSongs } from '@/data/backup/song-transfer';
 import { ActionButton } from '@/shared/components/ActionButton';
 import { useAppStore } from '@/state/app-store';
@@ -57,7 +59,7 @@ export function SongShareModal({ songs, current, onClose, embedded = false, onBu
     if (!mounted.current || !pageRef.current) throw new Error('Page unavailable');
     await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     const uri = await captureRef(pageRef, { result: 'tmpfile', format: 'png', width: PAGE_WIDTH * 2, height: PAGE_HEIGHT * 2 });
-    const copy = new File(Paths.cache, `cancionero-${Date.now()}-${target + 1}.png`);
+    const copy = new File(Paths.cache, `chartbook-${Date.now()}-${target + 1}.png`);
     try { await new File(uri).copy(copy); } finally { releaseCapture(uri); }
     return copy.uri;
   };
@@ -85,8 +87,8 @@ export function SongShareModal({ songs, current, onClose, embedded = false, onBu
       <View className="flex-row flex-wrap gap-2">{[10, 12, 14, 16].map((size) => <ActionButton key={size} label={`Letra ${size}${fontSize === size ? ' ✓' : ''}`} secondary disabled={busy} onPress={() => { setFontSize(size); setIndex(0); }} />)}</View>
       {layout.error && <Text className="font-figtree text-ink">La selección supera el espacio disponible por página o el límite de 100 páginas. Reduce el tamaño de letra o comparte menos canciones.</Text>}
       <View className="flex-row flex-wrap gap-2"><ActionButton label="Compartir PDF" disabled={busy || !page} onPress={() => { void run(async () => {
-        const file = await Print.printToFileAsync({ html: songPagesHtml(layout.pages, fontSize), width: PAGE_WIDTH, height: PAGE_HEIGHT, margins: { top: 0, bottom: 0, left: 0, right: 0 } });
-        const named = new File(Paths.cache, `cancionero-${Date.now()}.pdf`); await new File(file.uri).copy(named);
+        const file = await Print.printToFileAsync({ html: songPagesHtml(layout.pages, fontSize, await exportFonts()), width: PAGE_WIDTH, height: PAGE_HEIGHT, textZoom: 100, margins: { top: 0, bottom: 0, left: 0, right: 0 } });
+        const named = new File(Paths.cache, `chartbook-${Date.now()}.pdf`); await new File(file.uri).copy(named);
         await Sharing.shareAsync(named.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf' });
       }); }} />
         <ActionButton label="Todas las imágenes" secondary disabled={busy || !page} onPress={() => { void run(() => images(true)); }} />
@@ -97,9 +99,8 @@ export function SongShareModal({ songs, current, onClose, embedded = false, onBu
         <View className="flex-row items-center justify-between gap-2"><ActionButton label="Anterior" secondary disabled={busy || activeIndex === 0} onPress={() => setIndex(activeIndex - 1)} /><Text className="font-figtree text-mute">{activeIndex + 1}/{layout.pages.length}</Text><ActionButton label="Siguiente" secondary disabled={busy || activeIndex >= layout.pages.length - 1} onPress={() => setIndex(activeIndex + 1)} /></View>
         <View style={{ width: PAGE_WIDTH * scale, height: PAGE_HEIGHT * scale, overflow: 'hidden' }}>
           <View style={{ transform: [{ scale }], transformOrigin: 'top left', width: PAGE_WIDTH, height: PAGE_HEIGHT }}>
-            <View ref={pageRef} collapsable={false} key={`${activeIndex}-${fontSize}-${shownTone}`} onLayout={() => { renderedIndex.current = activeIndex; layoutWaiter.current?.(); layoutWaiter.current = null; }} style={{ width: PAGE_WIDTH, height: PAGE_HEIGHT, padding: 32, backgroundColor: '#ffffff' }}>
-              <PageContent page={page} fontSize={fontSize} />
-              <Text allowFontScaling={false} style={{ position: 'absolute', bottom: 20, left: 32, fontSize: 10, color: '#666666' }}>Cancionero · {activeIndex + 1}/{layout.pages.length}</Text>
+            <View ref={pageRef} collapsable={false} key={`${activeIndex}-${fontSize}-${shownTone}`} onLayout={() => { renderedIndex.current = activeIndex; layoutWaiter.current?.(); layoutWaiter.current = null; }} style={{ width: PAGE_WIDTH, height: PAGE_HEIGHT, backgroundColor: '#ffffff' }}>
+              <ExportSheet page={page} fontSize={fontSize} index={activeIndex} total={layout.pages.length} />
             </View>
           </View>
         </View>
@@ -107,11 +108,4 @@ export function SongShareModal({ songs, current, onClose, embedded = false, onBu
     </ScrollView>
   </SafeAreaView></>;
   return embedded ? content : <Modal visible animationType="slide" onRequestClose={() => { if (!busy) onClose(); }}>{content}</Modal>;
-}
-function PageContent({ page, fontSize }: { page: ExportPage; fontSize: number }) {
-  const family = Platform.OS === 'ios' ? 'Menlo' : 'monospace';
-  return <>{page.rows.map((row, index) => <View key={index}>
-    {rowChordLines(row).map((line, lineIndex) => <Text key={lineIndex} allowFontScaling={false} numberOfLines={1} style={{ height: fontSize * 1.5, lineHeight: fontSize * 1.5, fontSize, fontFamily: family, fontWeight: 'bold', color: '#8A4B24', includeFontPadding: false }}>{line}</Text>)}
-    <Text allowFontScaling={false} numberOfLines={1} style={{ height: fontSize * 1.5, lineHeight: fontSize * 1.5, fontSize, fontFamily: family, fontWeight: row.kind === 'title' || row.kind === 'section' ? 'bold' : 'normal', color: row.kind === 'meta' ? '#666666' : '#201810', includeFontPadding: false }}>{row.text || ' '}</Text>
-  </View>)}</>;
 }

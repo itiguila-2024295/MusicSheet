@@ -19,7 +19,7 @@ export interface ChordSegment {
 }
 
 export type ParsedChordLine =
-  | { readonly type: 'section'; readonly sectionTitle: string; readonly segments: readonly []; readonly repeatDepth?: number }
+  | { readonly type: 'section'; readonly sectionTitle: string; readonly segments: readonly []; readonly repeatDepth?: number; readonly repeatBoundary?: { readonly type: 'start'; readonly count: number } | { readonly type: 'end' } }
   | { readonly type: 'lyric'; readonly segments: readonly ChordSegment[]; readonly repeatDepth?: number };
 
 export type ParsedLine = ParsedChordLine;
