@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 import { useAppStore } from '@/state/app-store';
-import { themes } from '@/theme/tokens';
+import { BrandLogo } from '@/shared/branding/BrandLogo';
+import { brandPalettes } from '@/shared/branding/palettes';
 import type { AppThemeName } from '@/theme/types';
 
 const options: readonly { name: AppThemeName; label: string }[] = [
@@ -13,7 +14,7 @@ export function ThemeSelector() {
     {options.map(({ name, label }) => <Pressable key={name} accessibilityRole="button"
       accessibilityState={{ selected: selected === name }} onPress={() => useAppStore.getState().setTheme(name)}
       className={`flex-row items-center gap-2 rounded-full border px-[14px] py-[9px] ${selected === name ? 'border-acc bg-acc' : 'border-line'}`}>
-      <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: themes[name].acc, borderWidth: 1, borderColor: '#80808080' }} />
+      <View style={{ backgroundColor: brandPalettes[name].background, borderRadius: 8 }}><BrandLogo theme={name} size={30} /></View>
       <Text className={`font-figtree-medium text-[14px] ${selected === name ? 'text-onacc' : 'text-ink'}`}>{label}</Text>
     </Pressable>)}
   </View>;

@@ -1,5 +1,5 @@
 import '../global.css';
-import { useEffect } from 'react';
+import { useCallback, useState } from 'react';
 import { Stack } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
@@ -14,19 +14,23 @@ import { DatabaseProvider } from '@/data/database/DatabaseProvider';
 import { ScreenState } from '@/shared/components/ScreenState';
 import { useTheme } from '@/theme/use-theme';
 import { DialogHost } from '@/shared/components/AppDialog';
+import { StartupIntro } from '@/features/startup/StartupIntro';
+import type { InitializationState } from '@/features/startup/startup-policy';
 
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const theme = useTheme();
+  const [initialization, setInitialization] = useState<InitializationState>('loading');
+  const [starting, setStarting] = useState(true);
+  const finishStartup = useCallback(() => setStarting(false), []);
   const [loaded, error] = useFonts({ Newsreader_500Medium, Newsreader_600SemiBold, Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold });
-  useEffect(() => { if (error) void SplashScreen.hideAsync().catch(() => undefined); }, [error]);
-  if (!loaded && !error) return null;
   return <SafeAreaProvider><ThemeProvider>
     {error ? <ScreenState message="No se pudieron cargar las fuentes. Vuelve a abrir la aplicación." /> :
-      <DatabaseProvider><Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.bg } }}>
+      <DatabaseProvider onInitializationChange={setInitialization}>{loaded && <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.bg } }}>
         <Stack.Screen name="stage/[setlistId]" options={{ contentStyle: { backgroundColor: '#000000' } }} />
-      </Stack></DatabaseProvider>}
+      </Stack>}</DatabaseProvider>}
+    {starting && <StartupIntro fontsReady={loaded || !!error} state={error ? 'error' : initialization} onFinish={finishStartup} />}
     <DialogHost />
   </ThemeProvider></SafeAreaProvider>;
 }

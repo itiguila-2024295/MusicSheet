@@ -1,6 +1,5 @@
 import { useEffect, useState, type PropsWithChildren } from 'react';
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
-import * as SplashScreen from 'expo-splash-screen';
 import { useAppStore } from '@/state/app-store';
 import { ScreenState } from '@/shared/components/ScreenState';
 import { loadPreferences, savePreferences } from '../repositories/sqlite-preferences-repository';
@@ -8,16 +7,12 @@ import { database } from './client';
 import { initializeSamples } from './initialize';
 import migrations from './migrations/migrations';
 
-export function DatabaseProvider({ children }: PropsWithChildren) {
+export function DatabaseProvider({ children, onInitializationChange }: PropsWithChildren<{ onInitializationChange?: (state: 'loading' | 'ready' | 'error') => void }>) {
   const { success, error } = useMigrations(database, migrations);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    if (!ready && !error && !failed) return;
-    const frame = requestAnimationFrame(() => { void SplashScreen.hideAsync().catch(() => undefined); });
-    return () => cancelAnimationFrame(frame);
-  }, [ready, error, failed]);
+  useEffect(() => { onInitializationChange?.(error || failed ? 'error' : ready ? 'ready' : 'loading'); }, [ready, error, failed, onInitializationChange]);
   useEffect(() => {
     if (!success) return;
     let active = true;

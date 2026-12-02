@@ -10,13 +10,20 @@ import { VoiceModelControls } from './VoiceModelControls';
 import { BackupControls } from './BackupControls';
 import { GeminiSettings } from './GeminiSettings';
 import Constants from 'expo-constants';
+import { BrandLogo } from '@/shared/branding/BrandLogo';
+import { brandPalettes } from '@/shared/branding/palettes';
 
 export function SettingsScreen() {
   const showBeats = useAppStore((state) => state.showBeats);
+  const theme = useAppStore((state) => state.theme);
   useFocusEffect(useCallback(() => { useAppStore.getState().setTabBarCollapsed(false); }, []));
   return <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-bg">
     <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 140 }}>
       <Text accessibilityRole="header" className="mb-8 font-newsreader-semibold text-[24px] text-ink">Ajustes</Text>
+      <View className="mb-7 flex-row items-center gap-3">
+        <View style={{ backgroundColor: brandPalettes[theme].background, borderRadius: 16 }}><BrandLogo theme={theme} size={64} /></View>
+        <Text className="font-newsreader-semibold text-[26px] text-ink">Cancionero</Text>
+      </View>
       <Text className="mb-3 font-figtree-semibold text-[15px] text-ink">Paleta</Text>
       <ThemeSelector />
       <Text className="mb-3 mt-8 font-figtree-semibold text-[15px] text-ink">Notación musical</Text>
