@@ -20,7 +20,7 @@ export function useNavigationProbe(screen: ScreenName, phase: Phase) {
     const now = performance.now();
     const entry: NavigationRecord = { screen, event, at: Math.round(now), elapsed: state.current.started ? Math.round(now - state.current.started) : 0, phase: state.current.phase, width: state.current.width, height: state.current.height };
     records.push(entry); if (records.length > 120) records.shift();
-    if (__DEV__ || event === 'slow' || entry.phase === 'error') console.info('[CancioneroNavigation]', JSON.stringify(entry));
+    if (__DEV__ || event === 'slow' || entry.phase === 'error') console.info('[ChartBookNavigation]', JSON.stringify(entry));
   }, [screen]);
   useFocusEffect(useCallback(() => {
     state.current.started = performance.now(); record('focus');

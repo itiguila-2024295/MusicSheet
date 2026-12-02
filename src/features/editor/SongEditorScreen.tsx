@@ -1,7 +1,8 @@
 import { AppAlert as Alert } from '@/shared/components/app-dialog-store';
 import { useScannerStore } from '@/features/scanner/scanner-store';
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
+import { KeyboardFormScrollView } from '@/shared/components/KeyboardFormScrollView';
 import { useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { songRepository } from '@/data/repositories/sqlite-song-repository';
@@ -86,13 +87,13 @@ function EditorForm({ song, scanId }: { song: Song | null; scanId: string | unde
       } },
     ]);
   };
-  return <SafeAreaView className="flex-1 bg-bg"><KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+  return <SafeAreaView className="flex-1 bg-bg">
     <View className="flex-row items-center justify-between gap-3 px-[18px] py-3">
       <ActionButton label="Volver" secondary disabled={saving} onPress={() => router.canGoBack() ? router.back() : router.replace('/')} />
       <Text className="flex-1 font-newsreader-semibold text-[22px] text-ink">{song ? 'Editar canción' : 'Nueva canción'}</Text>
       <ActionButton label={saving ? 'Guardando…' : 'Guardar'} disabled={saving} onPress={() => { void save(); }} />
     </View>
-    <ScrollView scrollEnabled={!dragging} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 18, paddingBottom: 50 }}>
+    <KeyboardFormScrollView scrollEnabled={!dragging} contentContainerStyle={{ padding: 18, paddingBottom: 50 }}>
       {scanned && <ScanPhotoReference uri={scanned.uri} width={scanned.width} height={scanned.height} />}
       {scanned?.warnings?.map((warning, index) => <Text key={index} className="mb-2 font-figtree text-acc">Revisar: {warning}</Text>)}
       <Text className="mb-2 font-figtree-medium text-ink">Título</Text>
@@ -109,17 +110,17 @@ function EditorForm({ song, scanId }: { song: Song | null; scanId: string | unde
         setTactile((value) => !value);
       }} /></View>
       {tactile && composingLyrics ? <View className="gap-3">
-        <TextInput accessibilityLabel="Escribir o pegar letra" multiline textAlignVertical="top" maxLength={500000} value={draft.chordPro} editable={!saving}
+        <TextInput accessibilityLabel="Escribir o pegar letra" multiline disableFullscreenUI textAlignVertical="top" maxLength={500000} value={draft.chordPro} editable={!saving}
           placeholder="Escribe o pega la letra. Después podrás colocar los acordes tocándola." placeholderTextColor={theme.mute}
           onChangeText={(chordPro) => setDraft((value) => ({ ...value, chordPro: chordPro.replace(/\r\n?/g, '\n') }))}
           className="min-h-[240px] rounded-xl border border-line bg-surf p-3 font-figtree text-[16px] leading-6 text-ink" />
         <ActionButton label="Colocar acordes en esta letra" disabled={!draft.chordPro.trim()} onPress={() => setComposingLyrics(false)} />
       </View> : tactile ? <TactileLyricsEditor source={draft.chordPro} onDraggingChange={setDragging} onChange={(chordPro) => { if (!saving) setDraft((value) => ({ ...value, chordPro })); }} /> :
-        <TextInput accessibilityLabel="Letra y acordes ChordPro" multiline textAlignVertical="top" maxLength={500000} value={draft.chordPro}
+        <TextInput accessibilityLabel="Letra y acordes ChordPro" multiline disableFullscreenUI textAlignVertical="top" maxLength={500000} value={draft.chordPro}
           editable={!saving} placeholder={'Pega la letra aquí.\nTambién puedes escribir [G]antes de una palabra.'} placeholderTextColor={theme.mute}
           onChangeText={(source) => setDraft((value) => ({ ...value, chordPro: source.replace(/\r\n?/g, '\n') }))}
           className="min-h-[240px] rounded-xl border border-line bg-surf p-3 font-figtree text-[16px] leading-6 text-ink" />}
       {song && <View className="mt-8"><ActionButton label="Eliminar canción" secondary disabled={saving} onPress={deleteSong} /></View>}
-    </ScrollView>
-  </KeyboardAvoidingView></SafeAreaView>;
+    </KeyboardFormScrollView>
+  </SafeAreaView>;
 }

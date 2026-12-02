@@ -1,7 +1,8 @@
 import { AppAlert as Alert } from '@/shared/components/app-dialog-store';
 import { AppModal as Modal } from '@/shared/components/AppDialog';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
+import { KeyboardFormScrollView } from '@/shared/components/KeyboardFormScrollView';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { parseChord } from '@/domain/music/chord-parser';
 import { ActionButton } from '@/shared/components/ActionButton';
@@ -44,7 +45,7 @@ export function ChordKeypad({ word, start, initialChord, onApply, onClose }: Cho
   const letters = Array.from(word).map((letter) => { const index = position; position += letter.length; return { letter, index }; });
   return <Modal visible transparent animationType="slide" onRequestClose={onClose}>
     <View className="flex-1 justify-end bg-black/50"><SafeAreaView edges={['bottom']} className="max-h-[90%] rounded-t-[24px] bg-bg px-[18px] pt-[18px]">
-      <ScrollView keyboardShouldPersistTaps="handled">
+      <KeyboardFormScrollView>
         <Text accessibilityRole="header" className="mb-3 font-newsreader-semibold text-[24px] text-ink">Colocar acorde: {chord}</Text>
         <Text className="mb-2 font-figtree text-[13px] text-mute">{word ? 'Toca la letra donde empieza el acorde o la sílaba.' : 'Acorde independiente: puedes indicar duración, golpes y cómo tocarlo.'}</Text>
         <View className="mb-4 flex-row flex-wrap gap-1">{letters.map(({ letter, index }) => <Pressable key={index} accessibilityRole="button"
@@ -67,7 +68,7 @@ export function ChordKeypad({ word, start, initialChord, onApply, onClose }: Cho
           <ActionButton label="Quitar acorde en esta posición" secondary onPress={() => onApply(start + offset, null)} />
           <ActionButton label="Cancelar" secondary onPress={onClose} />
         </View>
-      </ScrollView>
+      </KeyboardFormScrollView>
     </SafeAreaView></View>
   </Modal>;
 }

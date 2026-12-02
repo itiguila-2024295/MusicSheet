@@ -9,6 +9,7 @@ import { Figtree_400Regular } from '@expo-google-fonts/figtree/400Regular';
 import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
 import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import { DatabaseProvider } from '@/data/database/DatabaseProvider';
 import { ScreenState } from '@/shared/components/ScreenState';
@@ -25,12 +26,12 @@ export default function RootLayout() {
   const [starting, setStarting] = useState(true);
   const finishStartup = useCallback(() => setStarting(false), []);
   const [loaded, error] = useFonts({ Newsreader_500Medium, Newsreader_600SemiBold, Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold });
-  return <SafeAreaProvider><ThemeProvider>
+  return <SafeAreaProvider><KeyboardProvider preload={false}><ThemeProvider>
     {error ? <ScreenState message="No se pudieron cargar las fuentes. Vuelve a abrir la aplicación." /> :
       <DatabaseProvider onInitializationChange={setInitialization}>{loaded && <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.bg } }}>
         <Stack.Screen name="stage/[setlistId]" options={{ contentStyle: { backgroundColor: '#000000' } }} />
       </Stack>}</DatabaseProvider>}
     {starting && <StartupIntro fontsReady={loaded || !!error} state={error ? 'error' : initialization} onFinish={finishStartup} />}
     <DialogHost />
-  </ThemeProvider></SafeAreaProvider>;
+  </ThemeProvider></KeyboardProvider></SafeAreaProvider>;
 }

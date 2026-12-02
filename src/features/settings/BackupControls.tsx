@@ -15,15 +15,15 @@ export function BackupControls() {
   const run = async (action: () => Promise<void>) => {
     if (lock.current) return;
     lock.current = true; setBusy(true);
-    try { await action(); } catch { Alert.alert('No se pudo completar', 'Revisa que sea una copia JSON de Cancionero válida e inténtalo de nuevo.'); }
+    try { await action(); } catch { Alert.alert('No se pudo completar', 'Revisa que sea una copia JSON de ChartBook válida e inténtalo de nuevo.'); }
     finally { lock.current = false; setBusy(false); }
   };
   const exportFile = async () => {
     if (!await Sharing.isAvailableAsync()) { Alert.alert('Compartir no disponible', 'Este dispositivo no permite exportar archivos desde aquí.'); return; }
-    const file = new File(Paths.cache, `cancionero-${Date.now()}.json`);
+    const file = new File(Paths.cache, `chartbook-${Date.now()}.json`);
     try {
       file.create(); file.write(exportBackup());
-      await Sharing.shareAsync(file.uri, { mimeType: 'application/json', UTI: 'public.json', dialogTitle: 'Guardar copia de Cancionero' });
+      await Sharing.shareAsync(file.uri, { mimeType: 'application/json', UTI: 'public.json', dialogTitle: 'Guardar copia de ChartBook' });
       // The receiving app may still be reading the shared URI after the chooser closes.
       // Leave successful exports in the OS-managed cache instead of revoking access early.
     } catch (error) {

@@ -20,7 +20,7 @@ export function useSongImport() {
         const existing = await songRepository.list({ text: '', filter: 'all' });
         setRows(buildSongImportPlan(incoming, existing));
       } finally { if (file.exists && file.uri.startsWith(Paths.cache.uri)) await file.delete(); }
-    } catch { Alert.alert('No se pudo abrir el archivo', 'Selecciona un JSON válido de Cancionero, de hasta 25 MB y 500 canciones. No se guardaron cambios.'); }
+    } catch { Alert.alert('No se pudo abrir el archivo', 'Selecciona un JSON válido de ChartBook, de hasta 25 MB y 500 canciones. No se guardaron cambios.'); }
     finally { lock.current = false; setBusy(false); }
   };
   return { rows, close: () => setRows(null), busy, open };

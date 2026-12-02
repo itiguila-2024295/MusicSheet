@@ -24,7 +24,7 @@ export function useViewerSong(id: string | undefined) {
         const openedAt = Date.now();
         requestIdleCallback(() => {
           void songRepository.markOpened(result.id, openedAt).catch(() => {
-            console.warn('[CancioneroNavigation] recent-write-failed');
+            console.warn('[ChartBookNavigation] recent-write-failed');
           });
         }, { timeout: 1000 });
       }

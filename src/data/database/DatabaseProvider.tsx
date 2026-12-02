@@ -6,12 +6,18 @@ import { loadPreferences, savePreferences } from '../repositories/sqlite-prefere
 import { database } from './client';
 import { initializeSamples } from './initialize';
 import migrations from './migrations/migrations';
+import { cleanupRetiredModel } from './cleanup-retired-model';
 
 export function DatabaseProvider({ children, onInitializationChange }: PropsWithChildren<{ onInitializationChange?: (state: 'loading' | 'ready' | 'error') => void }>) {
   const { success, error } = useMigrations(database, migrations);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!ready) return;
+    const task = requestIdleCallback(cleanupRetiredModel);
+    return () => cancelIdleCallback(task);
+  }, [ready]);
   useEffect(() => { onInitializationChange?.(error || failed ? 'error' : ready ? 'ready' : 'loading'); }, [ready, error, failed, onInitializationChange]);
   useEffect(() => {
     if (!success) return;

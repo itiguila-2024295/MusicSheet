@@ -3,6 +3,7 @@ import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { usePathname } from 'expo-router';
 import { CircleHelp, TriangleAlert } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { useTheme } from '@/theme/use-theme';
 import { stageTokens } from '@/theme/stage-tokens';
 import { chooseDialogButton, registerDialogHost, useDialogStore } from './app-dialog-store';
@@ -11,7 +12,7 @@ import { chooseDialogButton, registerDialogHost, useDialogStore } from './app-di
 export function AppModal({ children, visible = true, ...props }: ComponentProps<typeof Modal>) {
   const id = useId();
   useEffect(() => { if (visible) return registerDialogHost(id); }, [id, visible]);
-  return <Modal {...props} visible={visible}>{children}<DialogHost id={id} /></Modal>;
+  return <Modal {...props} visible={visible}><KeyboardProvider preload={false}>{children}<DialogHost id={id} /></KeyboardProvider></Modal>;
 }
 
 export function DialogHost({ id = 'root' }: { id?: string }) {
