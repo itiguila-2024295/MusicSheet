@@ -1,8 +1,14 @@
-# Cancionero
+# ChartBook
 
 An offline-first Android and iOS chord sheet library built with Expo SDK 58,
 React Native, strict TypeScript, Expo Router, NativeWind, Zustand, and SQLite
 through Drizzle ORM.
+
+The application was renamed from Cancionero to ChartBook. Existing installs and
+backups remain compatible. Offline voice listening is excluded from version 1;
+its UI, native audio packages and microphone permissions have been removed.
+Version 0.4.7 also adds caret-aware keyboard scrolling for song editing and chord
+annotations. See [ChartBook and keyboard handling](docs/chartbook-and-keyboard.md).
 
 ## Current scope
 
@@ -24,15 +30,13 @@ Only explicit processing uploads photos, and only editor confirmation saves a
 song. See [scanner validation](docs/stage-3-validation.md) for setup and testing
 boundaries.
 
-Stage 4 introduced local Whisper listening with a downloaded multilingual model,
-two independent lyric matches and a cancelable three-second countdown. Voice
-work is currently paused and activation has been removed from Stage Mode.
-See [offline listening](docs/stage-4-validation.md) for native setup, detection
-limits, latency and device verification requirements.
+The earlier Stage 4 voice experiment was retired before version 1. Historical
+findings remain in [offline listening](docs/stage-4-validation.md); those features
+and their native setup are no longer part of the current application.
 
 Recent enhancements add temporary live key controls, unplanned session songs,
 independent saved reading sizes, song-only JSON transfer with duplicate review,
-and paginated PDF/PNG sharing. Voice work is currently paused. See
+and paginated PDF/PNG sharing. See
 [sharing and live controls](docs/repertoire-sharing-and-live-controls.md).
 
 Version 0.3 adds instrumental sequences, bounded repeat blocks, optional beat
@@ -75,6 +79,10 @@ ARM64 and uses versionCode 12.
 Version 0.4.6 adds the Guitarra launcher icon, theme-aware Settings branding and
 a short silent native intro with reduced-motion support. See
 [branding and startup](docs/branding-and-startup.md).
+
+Version 0.4.8 unifies sharing checkboxes, redesigns PDF/PNG sheets, prints repeat
+brackets with counts, and centers the piano geometry in generated icons and SVGs.
+See [export sheet design](docs/export-sheet-design.md).
 
 ## Development
 

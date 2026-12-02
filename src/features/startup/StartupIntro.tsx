@@ -22,7 +22,7 @@ function IntroKey({ part, delay, theme, progress }: { part: LogoPart; delay: num
   }));
   const props = useAnimatedProps(() => ({ fill: interpolateColor(progress.value, [650, 900], [colors.foreground, colors.accent]) }));
   return <Animated.View style={[StyleSheet.absoluteFill, style]}>
-    {part === 'center' ? <Svg width={132} height={132} viewBox="0 0 120 120"><AnimatedRect x={46} y={26} width={24} height={68} rx={6} animatedProps={props} /></Svg> : <BrandLogo theme={theme} size={132} part={part} />}
+    {part === 'center' ? <Svg width={132} height={132} viewBox="0 0 120 120"><AnimatedRect x={48} y={29} width={24} height={68} rx={6} animatedProps={props} /></Svg> : <BrandLogo theme={theme} size={132} part={part} />}
   </Animated.View>;
 }
 
@@ -59,7 +59,7 @@ export function StartupIntro({ fontsReady, state, onFinish }: { fontsReady: bool
   const surface = useAnimatedStyle(() => ({ opacity: opacity.value, backgroundColor: background.value }));
   const logo = useAnimatedStyle(() => ({ transform: [{ translateY: interpolate(progress.value, [900, 1300], [0, -10], 'clamp') }] }));
   const word = useAnimatedStyle(() => ({ opacity: interpolate(progress.value, [1000, 1400], [0, 1], 'clamp'), transform: [{ translateY: interpolate(progress.value, [1000, 1400], [10, 0], 'clamp') }] }));
-  return <Animated.View accessibilityViewIsModal accessibilityLabel="Iniciando Cancionero" style={[StyleSheet.absoluteFill, { zIndex: 10, justifyContent: 'center', alignItems: 'center' }, surface]}>
+  return <Animated.View accessibilityViewIsModal accessibilityLabel="Iniciando ChartBook" style={[StyleSheet.absoluteFill, { zIndex: 10, justifyContent: 'center', alignItems: 'center' }, surface]}>
     <StatusBar style="light" />
     <Animated.View style={[{ alignItems: 'center' }, logo]}>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 132, height: 132 }}>
@@ -70,7 +70,7 @@ export function StartupIntro({ fontsReady, state, onFinish }: { fontsReady: bool
         <IntroKey part="blackLeft" delay={360} theme={theme} progress={progress} />
         <IntroKey part="blackRight" delay={470} theme={theme} progress={progress} />
       </View>
-      {fontsReady && <Animated.Text style={[{ fontFamily: 'Newsreader_600SemiBold', fontSize: 38, color: colors.foreground, marginTop: 10 }, word]}>Cancionero</Animated.Text>}
+      {fontsReady && <Animated.Text style={[{ fontFamily: 'Newsreader_600SemiBold', fontSize: 38, color: colors.foreground, marginTop: 10 }, word]}>ChartBook</Animated.Text>}
     </Animated.View>
     {complete && state === 'loading' && <ActivityIndicator accessibilityLabel="Preparando tu repertorio" color={colors.accent} style={{ position: 'absolute', bottom: 72 }} />}
   </Animated.View>;
