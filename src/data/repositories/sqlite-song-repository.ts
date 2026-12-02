@@ -6,6 +6,7 @@ import type { Song, SongDraft, SongQuery } from '../../domain/songs/types';
 import { database } from '../database/client';
 import { songs, setlists, setlistItems } from '../database/schema';
 import { songDraftSchema, songSchema } from '../validation/song-schema';
+import { equivalentTonics, sortSongsByTitle } from '../../domain/songs/library-query';
 import { buildSearchExpression } from './search-expression';
 
 function toSong(row: typeof songs.$inferSelect): Song {
@@ -26,11 +27,14 @@ export const songRepository: SongRepository = {
     const search = buildSearchExpression(query.text);
     if (query.text.trim() && !search) return [];
     const rows = await database.select().from(songs).where(and(
+      query.tonic ? inArray(songs.originalTonic, [...equivalentTonics(query.tonic)]) : undefined,
+      query.mode ? eq(songs.originalMode, query.mode) : undefined,
       query.filter === 'favorites' ? eq(songs.isFavorite, true) : undefined,
       query.filter === 'recent' ? isNotNull(songs.lastOpenedAt) : undefined,
       search ? sql`${songs.id} IN (SELECT song_id FROM songs_fts WHERE songs_fts MATCH ${search})` : undefined,
-    )).orderBy(query.filter === 'recent' ? desc(songs.lastOpenedAt) : songs.createdAt);
-    return rows.map(toSong);
+    )).orderBy(query.sort === 'created' ? desc(songs.createdAt) : query.sort === 'updated' ? desc(songs.updatedAt) : query.sort === 'opened' || (!query.sort && query.filter === 'recent') ? desc(songs.lastOpenedAt) : songs.createdAt, songs.id);
+    const result = rows.map(toSong);
+    return query.sort === 'title-asc' || query.sort === 'title-desc' ? sortSongsByTitle(result, query.sort === 'title-desc') : result;
   },
   async get(id) {
     validateId(id);

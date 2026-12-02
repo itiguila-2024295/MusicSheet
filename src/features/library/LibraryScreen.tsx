@@ -8,7 +8,8 @@ import { songRepository } from '@/data/repositories/sqlite-song-repository';
 import { Camera, Check, Plus, Trash2, X } from 'lucide-react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReducedMotion } from 'react-native-reanimated';
-import type { LibraryFilter } from '@/domain/songs/types';
+import { LibraryOptionsPanel, defaultLibraryOptions, libraryOptionsLabel } from './LibraryOptionsPanel';
+import type { LibraryOptions, LibraryFilter } from '@/domain/songs/types';
 import { IconButton } from '@/shared/components/IconButton';
 import { ScreenState } from '@/shared/components/ScreenState';
 import { useAppStore } from '@/state/app-store';
@@ -26,8 +27,12 @@ export function LibraryScreen() {
   const deleteLock = useRef(false);
   const [text, setText] = useState('');
   const [filter, setFilter] = useState<LibraryFilter>('all');
-  const { songs, loading, failed, retry } = useLibrary(text, filter);
+  const [options, setOptions] = useState<LibraryOptions>(defaultLibraryOptions);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const { songs, loading, failed, retry } = useLibrary(text, filter, options);
+  const hasFilters = !!text || filter !== 'all' || !!options.tonic || !!options.mode;
   const cancelSelection = useCallback(() => { if (!deleteLock.current) setSelectedIds(null); }, []);
+  const clearFilters = () => { cancelSelection(); setText(''); setFilter('all'); setOptions(defaultLibraryOptions); };
   useFocusEffect(useCallback(() => {
     const handler = BackHandler.addEventListener('hardwareBackPress', () => {
       if (selectedIds !== null) { cancelSelection(); return true; }
@@ -36,7 +41,7 @@ export function LibraryScreen() {
     return () => handler.remove();
   }, [selectedIds, cancelSelection]));
   const changeSearch = (value: string) => { cancelSelection(); setText(value); };
-  const changeFilter = (value: LibraryFilter) => { cancelSelection(); setFilter(value); };
+  const changeFilter = (value: LibraryFilter) => { cancelSelection(); setFilter(value); if (value === 'recent') setOptions((current) => ({ ...current, sort: 'opened' })); };
   const toggleSong = (id: string) => setSelectedIds((previous) => {
     const next = new Set(previous); if (next.has(id)) next.delete(id); else next.add(id); return next;
   });
@@ -83,13 +88,21 @@ export function LibraryScreen() {
       </IconButton>
     </View>}
     {!deleting && <><LibrarySearch value={text} onChange={changeSearch} />
-    <LibraryFilters value={filter} onChange={changeFilter} /></>}
+    <LibraryFilters value={filter} onChange={changeFilter} />
+    <View className="mx-[18px] mb-2 gap-2">
+      <View className="flex-row items-center gap-3">
+        <View className="flex-1"><ActionButton label="Filtrar y ordenar" secondary onPress={() => setOptionsOpen(true)} /></View>
+        {hasFilters && <Pressable accessibilityRole="button" onPress={clearFilters} className="min-h-11 justify-center px-1"><Text className="font-figtree-semibold text-[13px] text-acc">Limpiar filtros</Text></Pressable>}
+      </View>
+      <Text className="font-figtree text-[12px] text-mute">{libraryOptionsLabel(options)}{!loading && !failed ? ` � ${songs.length} ${songs.length === 1 ? 'canci�n' : 'canciones'}` : ''}</Text>
+    </View></>}
+    {optionsOpen && <LibraryOptionsPanel value={options} onClose={() => setOptionsOpen(false)} onApply={(value) => { cancelSelection(); setOptions(value); setOptionsOpen(false); }} />}
     {selectedIds === null && <View className="mx-[18px] mb-2"><ActionButton label="Compartir / Exportar canciones" secondary onPress={() => setSelecting(true)} /></View>}
     {loading ? <ScreenState loading message="Buscando canciones…" /> : failed ?
       <ScreenState message="No se pudo cargar el repertorio." onRetry={retry} /> :
       <FlatList data={songs} keyExtractor={(song) => song.id} onScroll={onScroll} scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 110 + insets.bottom, flexGrow: 1 }}
-        ListEmptyComponent={<View className="flex-1 justify-center"><ScreenState message={text ? 'No encontramos canciones con esa búsqueda.' : filter === 'favorites' ? 'Aún no tienes canciones favoritas.' : filter === 'recent' ? 'Las canciones que abras aparecerán aquí.' : 'Tu repertorio está vacío.'} /></View>}
+        ListEmptyComponent={<View className="flex-1 justify-center"><ScreenState message={options.tonic || options.mode ? 'No hay canciones con estos filtros. Prueba otra tonalidad o limpia los filtros.' : text ? 'No encontramos canciones con esa búsqueda.' : filter === 'favorites' ? 'Aún no tienes canciones favoritas.' : filter === 'recent' ? 'Las canciones que abras aparecerán aquí.' : 'Tu repertorio está vacío.'} /></View>}
         extraData={selectedIds}
         renderItem={({ item }) => <SongRow song={item} selecting={selectedIds !== null} selected={selectedIds?.has(item.id) ?? false} disabled={deleting}
           onLongPress={() => { if (selectedIds === null) setSelectedIds(new Set([item.id])); }}

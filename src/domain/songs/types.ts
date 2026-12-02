@@ -14,4 +14,10 @@ export interface Song {
 
 export type SongDraft = Pick<Song, 'title' | 'artist' | 'chordPro' | 'originalKey'>;
 export type LibraryFilter = 'all' | 'favorites' | 'recent';
-export interface SongQuery { readonly text: string; readonly filter: LibraryFilter }
+export type SongSort = 'title-asc' | 'title-desc' | 'created' | 'updated' | 'opened';
+export interface LibraryOptions {
+  readonly tonic?: MusicalKey['tonic'] | undefined;
+  readonly mode?: MusicalKey['mode'] | undefined;
+  readonly sort?: SongSort;
+}
+export interface SongQuery extends LibraryOptions { readonly text: string; readonly filter: LibraryFilter }
