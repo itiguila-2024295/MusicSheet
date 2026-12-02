@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cancionero – Intro animada</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Figtree:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --ink: #2B1D14;
+      --mute: #7A6757;
+      --line: #E6DCCD;
+      --acc: #8A4B24;
+      --onacc: #FFFFFF;
+      --page: #EFE8DD;
+      --ibg: #7A3F1C;
+      --ifg: #F7EFE3;
+      --iacc: #E3B26A;
+      --idim: #4A2410;
+      color-scheme: light
+    }
+
+    [data-theme=piano] {
+      --ink: #F2EEE4;
+      --mute: #8C877C;
+      --line: #2A2927;
+      --acc: #D8C9A3;
+      --onacc: #0A0A0A;
+      --page: #050505;
+      --ibg: #0A0A0A;
+      --ifg: #F2EEE4;
+      --iacc: #D8C9A3;
+      --idim: #2A2927;
+      color-scheme: dark
+    }
+
+    [data-theme=chelo] {
+      --ink: #F1E3D3;
+      --mute: #A58C7A;
+      --line: #43302A;
+      --acc: #E0A663;
+      --onacc: #1F1412;
+      --page: #150D0B;
+      --ibg: #2B1C18;
+      --ifg: #F1E3D3;
+      --iacc: #E0A663;
+      --idim: #4A332B;
+      color-scheme: dark
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0
+    }
+
+    body {
+      background: var(--page);
+      color: var(--ink);
+      font-family: Figtree, system-ui, sans-serif;
+      padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+      transition: background .3s
+    }
+
+    .top {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 28px 20px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: end;
+      justify-content: space-between
+    }
+
+    h1 {
+      font-family: Newsreader, Georgia, serif;
+      font-weight: 600;
+      font-size: 30px
+    }
+
+    .top p {
+      color: var(--mute);
+      max-width: 44ch;
+      margin-top: 6px;
+      font-size: 15px;
+      line-height: 1.5
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .row button {
+      font: inherit;
+      font-weight: 500;
+      font-size: 14px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .row button[aria-pressed=true] {
+      background: var(--acc);
+      color: var(--onacc);
+      border-color: var(--acc)
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(128, 128, 128, .5)
+    }
+
+    .ic {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--acc);
+      outline-offset: 2px
+    }
+
+    .wrap {
+      display: grid;
+      place-items: center;
+      padding: 24px 20px 48px
+    }
+
+    .phone {
+      width: 300px;
+      height: 620px;
+      border-radius: 38px;
+      border: 8px solid #1c1c1c;
+      overflow: hidden;
+      position: relative;
+      background: var(--ibg);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, .25);
+      display: grid;
+      place-items: center;
+      transition: background .3s
+    }
+
+    .logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center
+    }
+
+    .icon {
+      width: 132px;
+      height: 132px;
+      overflow: visible
+    }
+
+    .icon svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block
+    }
+
+    .icon svg * {
+      transform-box: fill-box;
+      transform-origin: center
+    }
+
+    .word {
+      font-family: Newsreader, Georgia, serif;
+      font-weight: 600;
+      font-size: 38px;
+      letter-spacing: -.01em;
+      color: var(--ifg);
+      margin-top: 10px;
+      opacity: 0
+    }
+
+    .tag {
+      font-size: 13px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--iacc);
+      margin-top: 8px;
+      opacity: 0
+    }
+
+    .bar {
+      position: absolute;
+      left: 50%;
+      bottom: 64px;
+      width: 96px;
+      height: 3px;
+      margin-left: -48px;
+      border-radius: 2px;
+      background: color-mix(in srgb, var(--ifg) 18%, transparent);
+      overflow: hidden;
+      opacity: 0
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: var(--iacc)
+    }
+
+    .k {
+      fill: var(--ifg)
+    }
+
+    .k2 {
+      fill: var(--iacc)
+    }
+
+    .bk {
+      fill: var(--ibg);
+      stroke: var(--ibg);
+      stroke-width: 4
+    }
+
+    .bd {
+      fill: var(--idim)
+    }
+
+    .ring {
+      fill: none;
+      stroke: var(--iacc);
+      stroke-width: 1.6;
+      opacity: 0
+    }
+
+    @keyframes drop {
+      from {
+        opacity: 0;
+        transform: translateY(-22px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(10px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    @keyframes press {
+
+      0%,
+      100% {
+        transform: none
+      }
+
+      40% {
+        transform: translateY(5px)
+      }
+    }
+
+    @keyframes tint {
+      from {
+        fill: var(--ifg)
+      }
+
+      to {
+        fill: var(--iacc)
+      }
+    }
+
+    @keyframes ring {
+      from {
+        opacity: .8;
+        transform: scale(.5)
+      }
+
+      to {
+        opacity: 0;
+        transform: scale(3.4)
+      }
+    }
+
+    @keyframes lift {
+      to {
+        transform: translateY(-22px)
+      }
+    }
+
+    @keyframes load {
+      to {
+        width: 100%
+      }
+    }
+
+    @keyframes show {
+      to {
+        opacity: 1
+      }
+    }
+
+    .play .logo {
+      animation: lift .7s 2.1s cubic-bezier(.3, .7, .2, 1) forwards
+    }
+
+    .play .w1,
+    .play .w3 {
+      animation: drop .6s cubic-bezier(.2, .8, .2, 1) both
+    }
+
+    .play .w1 {
+      animation-delay: .15s
+    }
+
+    .play .w3 {
+      animation-delay: .45s
+    }
+
+    .play .w2 {
+      animation: drop .6s .3s cubic-bezier(.2, .8, .2, 1) both, tint .35s 1.45s ease forwards, press .55s 1.45s ease
+    }
+
+    .play .b1,
+    .play .b2 {
+      animation: drop .5s ease both
+    }
+
+    .play .b1 {
+      animation-delay: .95s
+    }
+
+    .play .b2 {
+      animation-delay: 1.1s
+    }
+
+    .play .r1 {
+      animation: ring 1.2s 1.5s ease-out both
+    }
+
+    .play .r2 {
+      animation: ring 1.2s 1.8s ease-out both
+    }
+
+    .play .word {
+      animation: rise .7s 2.4s ease forwards
+    }
+
+    .play .bar {
+      animation: show .4s 3.1s forwards
+    }
+
+    .play .bar i {
+      animation: load 1.4s 3.2s ease-in-out forwards
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      .play * {
+        animation-duration: .01s !important;
+        animation-delay: 0s !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="top">
+    <div>
+      <h1>Intro de Cancionero</h1>
+      <p>Las teclas del logo caen, suena el acorde, aparece el nombre y la app carga. Dura unos 4,5 segundos.</p>
+    </div>
+    <div class="row">
+      <button id="rp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>Repetir</button>
+      <button id="sn" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7" />
+        </svg>Sonido</button>
+    </div>
+  </header>
+  <div class="row" style="max-width:900px;margin:12px auto 0;padding:0 20px" role="group" aria-label="Paleta">
+    <button data-t="guitarra" aria-pressed="true"><span class="dot" style="background:#7A3F1C"></span>Guitarra</button>
+    <button data-t="piano" aria-pressed="false"><span class="dot" style="background:#D8C9A3"></span>Piano</button>
+    <button data-t="chelo" aria-pressed="false"><span class="dot" style="background:#E0A663"></span>Violonchelo</button>
+  </div>
+
+  <main class="wrap">
+    <div class="phone" id="ph">
+      <div class="logo">
+        <div class="icon">
+          <svg viewBox="0 0 120 120" aria-label="Logo de Cancionero" role="img">
+            <circle class="ring r1" cx="60" cy="60" r="20" />
+            <circle class="ring r2" cx="60" cy="60" r="20" />
+            <rect class="k w1" x="18" y="26" width="24" height="68" rx="6" />
+            <rect class="k w3" x="74" y="26" width="24" height="68" rx="6" />
+            <rect class="k w2" x="46" y="26" width="24" height="68" rx="6" />
+            <g class="b1">
+              <rect class="bk" x="35" y="22" width="18" height="42" rx="5" />
+              <rect class="bd" x="37" y="24" width="14" height="38" rx="4" />
+            </g>
+            <g class="b2">
+              <rect class="bk" x="63" y="22" width="18" height="42" rx="5" />
+              <rect class="bd" x="65" y="24" width="14" height="38" rx="4" />
+            </g>
+          </svg>
+        </div>
+        <div class="word">Cancionero</div>
+      </div>
+      <div class="bar"><i></i></div>
+    </div>
+  </main>
+
+  <script>
+    const root = document.documentElement, ph = document.getElementById('ph');
+    let sound = false, ctx = null, timers = [];
+    function theme(t) { root.dataset.theme = t; document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t)) }
+    theme(matchMedia('(prefers-color-scheme: dark)').matches ? 'piano' : 'guitarra');
+    document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => theme(b.dataset.t));
+    function chord() {
+      if (!sound || !ctx) return; const t0 = ctx.currentTime;
+      [261.63, 329.63, 392, 523.25].forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(.0001, t0 + i * .045); g.gain.exponentialRampToValueAtTime(.11, t0 + i * .045 + .03); g.gain.exponentialRampToValueAtTime(.0001, t0 + i * .045 + 1.8);
+        o.connect(g).connect(ctx.destination); o.start(t0 + i * .045); o.stop(t0 + i * .045 + 1.9)
+      })
+    }
+    function play() {
+      timers.forEach(clearTimeout); timers = []; ph.classList.remove('play'); void ph.offsetWidth; ph.classList.add('play');
+      timers.push(setTimeout(chord, 1450));
+    }
+    rp.onclick = play;
+    sn.onclick = () => { sound = !sound; sn.setAttribute('aria-pressed', sound); if (sound) { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)() } catch (e) { sound = false; sn.setAttribute('aria-pressed', false); return } } play() };
+    play();
+  </script>
+</body>
+
+</html>

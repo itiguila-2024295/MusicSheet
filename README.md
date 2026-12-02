@@ -72,6 +72,10 @@ Nueva canción, without changing the setlist song-picking flow. See
 [themed dialogs](docs/themed-dialogs.md). The Android test APK supports ARM32 and
 ARM64 and uses versionCode 12.
 
+Version 0.4.6 adds the Guitarra launcher icon, theme-aware Settings branding and
+a short silent native intro with reduced-motion support. See
+[branding and startup](docs/branding-and-startup.md).
+
 ## Development
 
 Use Node.js 24 LTS and npm. The lockfile pins the dependency graph. Expo's native
