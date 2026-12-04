@@ -43,7 +43,7 @@ export function BackupControls() {
   };
   return <View className="mt-8 gap-3">
     <Text className="font-figtree-semibold text-[15px] text-ink">Copias de seguridad</Text>
-    <Text className="font-figtree text-[13px] text-mute">Exporta canciones y setlists. Al importar puedes revisar las canciones repetidas. Los setlists se añaden como copias nuevas.</Text>
+    <Text className="font-figtree text-[13px] text-mute">Exporta cifrados y setlists. Las partituras se comparten por separado desde cada canción con «Compartir canción completa (ZIP)». Al importar JSON puedes revisar las canciones repetidas. Los setlists se añaden como copias nuevas.</Text>
     <ActionButton label="Exportar copia JSON" secondary disabled={busy} onPress={() => { void run(exportFile); }} />
     <ActionButton label="Importar copia JSON" secondary disabled={busy} onPress={() => { void run(importFile); }} />
     {plan && <SongImportReview rows={plan.rows} onClose={() => setPlan(null)} onSaved={() => setPlan(null)}

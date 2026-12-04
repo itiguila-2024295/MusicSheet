@@ -97,6 +97,7 @@ export function SongViewerScreen() {
         </IconButton>
       </View>
       <Text className="mb-3 font-figtree text-[12px] text-mute">{song.artist} · {capo ? `Tocar en ${formatKey(getShapeKey(key, capo), notation)} con cejilla ${capo}` : `Tono original ${formatKey(song.originalKey, notation)}`}</Text>
+      <View className="mb-3"><ActionButton label="Partituras por instrumento" secondary onPress={() => { useAppStore.getState().setAutoScrollEnabled(false); router.push({ pathname: '/scores/[songId]', params: { songId: song.id } }); }} /></View>
       {key.mode !== song.originalKey.mode && <View className="mb-3 rounded-[10px] bg-accsoft p-3" accessibilityLiveRegion="polite">
         <Text className="font-figtree text-[12px] leading-[18px] text-ink">Adaptación a {key.mode === 'minor' ? 'menor natural' : 'mayor'}. La melodía puede necesitar ajustes. La canción original se conserva.</Text>
         {display.preservedChords.length > 0 && <Text className="mt-1 font-figtree text-[12px] leading-[18px] text-mute">Estos acordes solo se transponen; revisa su armonía: {display.preservedChords.join(', ')}.</Text>}

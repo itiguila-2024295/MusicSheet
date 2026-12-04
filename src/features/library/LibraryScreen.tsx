@@ -1,4 +1,5 @@
 import { AppAlert as Alert } from '@/shared/components/app-dialog-store';
+import { ScorePackageImportButton } from '../scores/ScorePackageImportButton';
 import { SongShareWorkflow } from '../sharing/SongShareWorkflow';
 import { ActionButton } from '@/shared/components/ActionButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -97,7 +98,7 @@ export function LibraryScreen() {
       <Text className="font-figtree text-[12px] text-mute">{libraryOptionsLabel(options)}{!loading && !failed ? ` � ${songs.length} ${songs.length === 1 ? 'canci�n' : 'canciones'}` : ''}</Text>
     </View></>}
     {optionsOpen && <LibraryOptionsPanel value={options} onClose={() => setOptionsOpen(false)} onApply={(value) => { cancelSelection(); setOptions(value); setOptionsOpen(false); }} />}
-    {selectedIds === null && <View className="mx-[18px] mb-2"><ActionButton label="Compartir / Exportar canciones" secondary onPress={() => setSelecting(true)} /></View>}
+    {selectedIds === null && <View className="mx-[18px] mb-2"><ActionButton label="Compartir / Exportar canciones" secondary onPress={() => setSelecting(true)} /><ScorePackageImportButton /></View>}
     {loading ? <ScreenState loading message="Buscando canciones…" /> : failed ?
       <ScreenState message="No se pudo cargar el repertorio." onRetry={retry} /> :
       <FlatList data={songs} keyExtractor={(song) => song.id} onScroll={onScroll} scrollEventThrottle={16}
@@ -110,6 +111,7 @@ export function LibraryScreen() {
     {selecting && <SongShareWorkflow onClose={() => setSelecting(false)} />}
     {selectedIds === null && <Animated.View style={{ position: 'absolute', right: 18, bottom: Animated.add(fabBottom, insets.bottom) }}>
       <Pressable accessibilityRole="button" onPress={() => Alert.alert('Nueva canción', 'Elige cómo quieres añadirla a tu repertorio.', [
+        { text: 'Agregar partitura', onPress: () => router.push({ pathname: '/scores/[songId]', params: { songId: 'new' } }) },
         { text: 'Escribir canción', onPress: () => router.push('/editor/new') },
         { text: 'Escanear hoja', onPress: () => router.push('/scanner') },
         { text: 'Cancelar', style: 'cancel' },

@@ -7,6 +7,7 @@ import { database } from './client';
 import { initializeSamples } from './initialize';
 import migrations from './migrations/migrations';
 import { cleanupRetiredModel } from './cleanup-retired-model';
+import { cleanupUnusedScoreFiles } from '../repositories/score-repository';
 
 export function DatabaseProvider({ children, onInitializationChange }: PropsWithChildren<{ onInitializationChange?: (state: 'loading' | 'ready' | 'error') => void }>) {
   const { success, error } = useMigrations(database, migrations);
@@ -25,6 +26,8 @@ export function DatabaseProvider({ children, onInitializationChange }: PropsWith
     let unsubscribe: (() => void) | undefined;
     void (async () => {
       await initializeSamples();
+      // Cleanup is best effort; file-system cleanup must not block the library.
+      await cleanupUnusedScoreFiles().catch(() => undefined);
       const preferences = await loadPreferences();
       if (!active) return;
       if (preferences) useAppStore.setState(preferences);
