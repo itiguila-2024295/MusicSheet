@@ -230,6 +230,11 @@ import/export; Drizzle's generated metadata is tooling data.
 
 ## Verification boundaries
 
+Read-only instrument scores support local PDFs and ordered JPEG/PNG pages,
+including songs with no chord sheet yet. Complete-song ZIP packages include
+the chord sheet and attachments; existing JSON exports contain no attachments.
+See [score storage and transfer](docs/scores.md) for usage and native build requirements.
+
 Domain tests cover parsing, invalid input preservation, slash bass, notation,
 capo limits, the approved G-to-F/capo-2 example, and all 1,728 combinations of
 original pitch, target pitch, and capo. Integration tests apply the real SQL

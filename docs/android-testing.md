@@ -10,7 +10,9 @@ Build from the repository root using PowerShell, Android SDK and a compatible JD
 
 ```powershell
 npm ci
-npx expo prebuild --platform android --no-install
+npx expo prebuild --platform android --no-install --no-clean
+# Prebuild can cache the template namespace before applying the app package.
+Remove-Item -LiteralPath 'android/build/generated/autolinking/autolinking.json' -ErrorAction SilentlyContinue
 Push-Location android
 try {
   .\gradlew.bat :app:assembleRelease '-PreactNativeArchitectures=armeabi-v7a,arm64-v8a' --max-workers=2 --console=plain
@@ -31,6 +33,20 @@ for the release variant. It is suitable for direct testing, not Play Store
 publication. Production distribution requires a separately managed release key.
 Keep the same signing key for subsequent updates to these test installations.
 
-Saved repertoire works offline. OCR needs internet and a Gemini key configured
-inside the app. Offline voice needs a one-time model download from Settings and
-microphone permission; the model is not included in the APK.
+Saved repertoire and imported score documents work offline. OCR needs internet
+and a Gemini key configured inside the app.
+
+Version 0.4.10 (Android version code 17) adds read-only PDF/image scores per
+instrument and complete-song ZIP transfers. Rebuild the native app to include
+the PDF viewer; an older APK cannot load the new native modules. The piano,
+transposition, and capo controls retain their existing behavior.
+
+The named test artifact is `outputs/apk/chartbook-0.4.10-universal.apk`.
+See [score storage and transfer](scores.md) for file limits and JSON/ZIP scope.
+
+Validation for this artifact: TypeScript passes, all 117 automated tests pass,
+and `assembleRelease` succeeds for both ARM architectures. `apksigner` verifies
+the APK with the same signing certificate as version 0.4.9; `aapt` confirms
+`com.cancionero.app`, version code 17, version 0.4.10, and Android API 24 minimum.
+No device was connected during this build, so PDF rendering and gestures still
+need on-device verification.
