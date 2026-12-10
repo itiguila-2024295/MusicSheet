@@ -25,8 +25,15 @@ is persisted independently in SQLite. Hiding duration does not remove it from
 the song or JSON. Viewers, Stage Mode and sharing previews use the preference.
 Strike counts and directions remain visible. Sections and repeat boundaries
 remain visible in Stage Mode; repeat lines carry a visual left boundary.
-PDF/PNG exports include section and repeat labels plus execution annotations.
+PDF/PNG exports retain sections and execution annotations, and print repeat
+brackets with counts instead of the reader's start/end repetition labels.
 Lyrics extracted for search/listening exclude annotation metadata and headings.
+
+Printed separator annotations such as `note=-` render beside the chord without
+the middle-dot divider used for written directions. Commas are supported for
+compatibility but are omitted from the manually digitized collection at the
+user's request. Meter, tempo and year use the compact header presentation
+described in [song metadata](song-metadata.md).
 
 ## Tactile editing
 

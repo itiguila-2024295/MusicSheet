@@ -84,6 +84,19 @@ Version 0.4.8 unifies sharing checkboxes, redesigns PDF/PNG sheets, prints repea
 brackets with counts, and centers the piano geometry in generated icons and SVGs.
 See [export sheet design](docs/export-sheet-design.md).
 
+The current test release is **0.4.13**, Android version code **20**. Recent changes
+preserve printed chord separators, choose enharmonic spellings using the target
+key's mode, and display meter, tempo and year alongside the compact song header.
+See [minor-key spelling](docs/minor-key-spelling.md),
+[song metadata](docs/song-metadata.md), and [Android testing](docs/android-testing.md).
+
+Local PDF collections can be transcribed into validated song-only JSON without
+changing the app or uploading the source collection. The documented workflow
+distinguishes printed keys from inferred keys, reviews chord anchors visually,
+and tracks duplicates and unreadable sources. See
+[sheet digitization](docs/sheet-digitization.md) and the
+[reusable AI prompt](docs/sheet-digitization-prompt.md).
+
 ## Development
 
 Use Node.js 24 LTS and npm. The lockfile pins the dependency graph. Expo's native
@@ -125,8 +138,9 @@ standalone application.
 
 ## Editing and setlists
 
-Choose Nueva canción or Editar to paste lyrics or edit raw ChordPro. Switch to
-the tactile view, tap a word, select a character/syllable start, and compose a
+Existing songs open in the tactile editor; advanced raw ChordPro editing remains
+available. Choose Nueva canción to create a song or open the scanner shortcut.
+In the tactile view, tap a word, select a character/syllable start, and compose a
 chord using root, accidental, quality, extension and slash bass. Source offsets
 preserve lyric whitespace and existing directives. Unsaved edits prompt before
 leaving. Saving validates the draft and ChordPro before repository persistence;
@@ -186,7 +200,9 @@ npx expo export --platform android --platform ios
 The saved ChordPro source always uses American notation and never changes when
 transposing the display. Roots and slash bass notes transpose independently.
 The displayed shapes are calculated as sounding pitch minus capo offset,
-normalized modulo twelve; flats follow the prototype's indices 1, 3, 5, 8, 10.
+normalized modulo twelve. Major keys retain the prototype's flat-palette indices
+1, 3, 5, 8, 10; minor keys use indices 0, 2, 3, 5, 7, 10. This palette affects
+display spelling rather than the pitch interval or chord quality.
 Capo offsets are integers between zero and eleven.
 
 The viewer's Mayor/Menor selector temporarily reharmonizes diatonic triads and
