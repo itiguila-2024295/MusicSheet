@@ -34,5 +34,9 @@ export function serializeAnnotatedChord(value: AnnotatedChord): string {
 }
 export function chordLabel(segment: ChordSegment, showBeats = false): string {
   if (!segment.chord) return '';
-  return `${segment.chord}${segment.hits ? segment.hits <= 8 ? 'x'.repeat(segment.hits) : ` (${segment.hits} golpes)` : ''}${segment.alternative ? ` (o ${segment.alternative})` : ''}${showBeats && segment.beats ? ` · ${segment.beats} t` : ''}${segment.annotation ? ` · ${segment.annotation}` : ''}`;
+  const note = segment.annotation?.trim();
+  // Printed separators belong beside the chord; written directions keep their divider.
+  const annotation = !note ? '' : /^[,;:.…\-–—\s]+$/u.test(note)
+    ? `${/^[,;:.…]/u.test(note) ? '' : ' '}${note}` : ` · ${segment.annotation}`;
+  return `${segment.chord}${segment.hits ? segment.hits <= 8 ? 'x'.repeat(segment.hits) : ` (${segment.hits} golpes)` : ''}${segment.alternative ? ` (o ${segment.alternative})` : ''}${showBeats && segment.beats ? ` · ${segment.beats} t` : ''}${annotation}`;
 }

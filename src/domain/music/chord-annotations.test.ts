@@ -27,6 +27,27 @@ it('validates annotation limits and rejects malformed or injected markup', () =>
   expect(serializeAnnotatedChord({ chord: 'D', hits: 4 })).toBe('D|hits=4');
   expect(() => serializeAnnotatedChord({ chord: 'G', annotation: 'corte|beats=8' })).toThrow();
 });
+it('keeps printed commas and dashes beside transposable chords without adding direction dividers', () => {
+  const source = 'Y tú [G]gozo en mi corazó[D]n      [D|note=,]  [A|note=,]  [Bb|note=–]   [B7]';
+  const parsed = parseChordPro(source);
+  expect(parsed.issues).toEqual([]);
+  const labels = (lines: typeof parsed.lines) => lines.flatMap((line) => line.segments.filter((segment) => segment.chord).map((segment) => chordLabel(segment)));
+  expect(labels(parsed.lines)).toEqual(['G', 'D', 'D,', 'A,', 'Bb –', 'B7']);
+  const changed = transposeLines(parsed.lines, { originalKey: { tonic: 'G', mode: 'major' }, soundingKey: { tonic: 'A', mode: 'major' }, capoOffset: 0, notation: 'american' });
+  expect(labels(changed)).toEqual(['A', 'E', 'E,', 'B,', 'C –', 'C#7']);
+  expect(changed[0]!.segments.map((segment) => segment.lyric).join('')).toBe(extractLyrics(source));
+  expect(labels(parsed.lines)).toEqual(['G', 'D', 'D,', 'A,', 'Bb –', 'B7']);
+  const rows = exportRows({ title: 'Prueba', artist: '', keyLabel: 'G', lines: parsed.lines }, 80).filter((row) => row.kind === 'lyric');
+  expect(rows[0]!.chord).toMatch(/D,\s+A,\s+Bb –\s+B7/);
+  expect(rows[0]!.chord).not.toContain('·');
+  expect(rows[0]!.text.trimEnd()).toBe('Y tú gozo en mi corazón');
+});
+it('formats punctuation without changing written directions, duration or strike notation', () => {
+  for (const [annotation, label] of [[',', 'D,'], [';', 'D;'], [':', 'D:'], ['...', 'D...'], ['—', 'D —'], ['-', 'D -'], [' – ', 'D –']] as const) {
+    expect(chordLabel({ chord: 'D', lyric: '', annotation })).toBe(label);
+  }
+  expect(chordLabel({ chord: 'D', lyric: '', annotation: 'corte - dejar sonar', beats: 4, hits: 2 }, true)).toBe('Dxx · 4 t · corte - dejar sonar');
+});
 it('preserves instrumental runs and repeat bounds through transposition and exports', () => {
   const source = wrapRepeat('[G] [D]\n[G]Luz\n[D|hits=4]', 0, 2, 2);
   const parsed = parseChordPro(source);
