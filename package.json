@@ -1,6 +1,6 @@
 {
   "name": "cancionero",
-  "version": "0.4.10",
+  "version": "0.4.13",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {

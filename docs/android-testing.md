@@ -36,6 +36,25 @@ Keep the same signing key for subsequent updates to these test installations.
 Saved repertoire and imported score documents work offline. OCR needs internet
 and a Gemini key configured inside the app.
 
+## Current artifact: 0.4.13
+
+The current named artifact is `outputs/apk/chartbook-0.4.13-universal.apk`, with
+Android version code 20. This release includes compact song metadata, mode-aware
+enharmonic display, and printed chord separators. It retains the native PDF/image
+score viewer and complete-song ZIP transfers introduced in 0.4.10.
+
+The pending changes were revalidated before committing: TypeScript, ESLint and
+all 129 tests pass. Inspection of the existing APK with `aapt` confirms package
+`com.cancionero.app`, version 0.4.13, version code 20, minimum API 24, target API
+36, and both `armeabi-v7a` and `arm64-v8a`. The APK SHA-256 is
+`52b0cdfaba2547868cf52ffb72457ff0fa3a763c68944473b5249a58f93923bd`.
+
+This documentation/commit pass does not rebuild or replace that artifact. Local
+JSON collection updates require import, not a new APK. Device-specific rendering
+and input behavior still require hardware testing.
+
+## Historical artifact: 0.4.10
+
 Version 0.4.10 (Android version code 17) adds read-only PDF/image scores per
 instrument and complete-song ZIP transfers. Rebuild the native app to include
 the PDF viewer; an older APK cannot load the new native modules. The piano,
