@@ -1,0 +1,15 @@
+node_modules/
+.expo/
+dist/
+coverage/
+outputs/
+/android/
+/ios/
+/.cxx/
+modules/**/android/build/
+modules/**/android/.gradle/
+modules/**/ios/build/
+*.tsbuildinfo
+expo-env.d.ts
+.env*
+1. Cifrados/

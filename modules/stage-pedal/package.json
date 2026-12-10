@@ -1,0 +1,7 @@
+{
+  "name": "stage-pedal",
+  "version": "0.1.0",
+  "description": "Foreground keyboard and media pedal input for Cancionero Stage Mode",
+  "license": "MIT",
+  "private": true
+}
