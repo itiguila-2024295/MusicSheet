@@ -1,4 +1,5 @@
 import { parseAnnotatedChord } from './chord-annotations';
+import { metadataDirective, songMetadataLabel } from './song-metadata';
 import type { ChordSegment, ParsedChordLine, ParsedSong, ParseIssue } from './types';
 
 export function parseChordPro(source: string): ParsedSong {
@@ -9,6 +10,15 @@ export function parseChordPro(source: string): ParsedSong {
     const directive = /^\s*\{([^}:]+)(?::\s*(.*?))?\}\s*$/.exec(text);
     if (directive) {
       const name = directive[1]?.toLowerCase();
+      if (name === 'time' || name === 'tempo' || name === 'year') {
+        const metadata = metadataDirective(name, directive[2] ?? '');
+        if (metadata) lines.push({ type: 'section', sectionTitle: songMetadataLabel({ [metadata.field]: metadata.value }), segments: [], metadata });
+        else {
+          issues.push({ line: index + 1, message: `Invalid song metadata: ${name}` });
+          lines.push({ type: 'lyric', segments: [{ chord: null, lyric: text }] });
+        }
+        continue;
+      }
       if (name === 'start_of_repeat') {
         const count = Number(directive[2]);
         if (!Number.isInteger(count) || count < 2 || count > 64 || repeatDepth >= 4) issues.push({ line: index + 1, message: 'Invalid repeat count or nesting' });

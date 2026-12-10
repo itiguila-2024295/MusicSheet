@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { reorderInstrumentalChord, setChordAt, type LyricAnchor } from '@/domain/editor/chordpro-editing';
 import { destinationChord, moveChordWithinLine, nearestLetter, type ChordToken, type LetterTarget } from '@/domain/editor/chord-movement';
 import { parseAnnotatedChord } from '@/domain/music/chord-annotations';
+import { metadataDirective, songMetadataLabel } from '@/domain/music/song-metadata';
 import { ActionButton } from '@/shared/components/ActionButton';
 import { MusicTools } from './MusicTools';
 import { ChordKeypad } from './ChordKeypad';
@@ -60,13 +61,15 @@ export function TactileLyricsEditor({ source, onChange, onDraggingChange }: {
     {undo && undo.after === source && <ActionButton label="Deshacer movimiento" secondary onPress={() => { cancel(); onChange(undo.before); setUndo(null); }} />}
     {lines.map(({ line, base }, index) => {
       const directive = /^\s*\{/.test(line);
+      const metadataMatch = /^\s*\{(time|tempo|year):\s*(.*?)\}\s*$/i.exec(line);
+      const metadata = metadataMatch ? metadataDirective(metadataMatch[1]!.toLowerCase(), metadataMatch[2]!) : null;
       const tokens = Array.from(line.matchAll(/\[([^\]\n]*)\]/g));
       return <View key={index} className={`gap-2 rounded-lg border p-2 ${moving?.line === index || index === lineIndex ? 'border-acc' : 'border-line'}`}>
         {moving?.line === index && <View className="absolute left-2 right-2 top-2 z-20 flex-row items-center gap-2 rounded-lg bg-accsoft px-2"><Text numberOfLines={2} accessibilityLiveRegion="polite" className="flex-1 font-figtree-semibold text-[12px] text-ink">{preview ? `Colocar ${parseAnnotatedChord(moving.token.symbol)?.chord ?? ''} antes de «${preview.text}»` : 'Arrastra hasta una letra o toca el destino.'}</Text><ActionButton label="Cancelar movimiento" secondary onPress={cancel} /></View>}
         <View className="flex-row flex-wrap gap-2"><ActionButton label={`Seleccionar línea ${index + 1}`} secondary onPress={() => { cancel(); setLineIndex(index); setToolsVisible(true); }} />
           {toolsVisible && index === lineIndex && <ActionButton label="Eliminar línea" secondary onPress={() => Alert.alert('Eliminar línea', 'Se quitará esta línea con sus acordes e indicaciones.', [{ text: 'Cancelar' }, { text: 'Eliminar', style: 'destructive', onPress: () => { cancel(); onChange(lines.filter((_, current) => current !== index).map((value) => value.line).join('\n')); setLineIndex(0); setRepeatStart(null); } }])} />}</View>
         {toolsVisible && index === Math.min(lineIndex, lines.length - 1) && <MusicTools source={source} line={index} first={repeatStart} setFirst={setRepeatStart} count={repeatCount} setCount={setRepeatCount} onChange={(value) => { cancel(); onChange(value); }} />}
-        {directive ? <Text className="font-figtree-semibold text-mute">{line.replace(/^\s*\{(?:comment|c):\s*(.*?)\}\s*$/, '$1').replace(/^\s*\{start_of_repeat:\s*(\d+)\}\s*$/, 'Repetir ×$1').replace(/^\s*\{end_of_repeat\}\s*$/, 'Fin de repetición')}</Text> :
+        {directive ? <Text className="font-figtree-semibold text-mute">{metadata ? songMetadataLabel({ [metadata.field]: metadata.value }) : line.replace(/^\s*\{(?:comment|c):\s*(.*?)\}\s*$/, '$1').replace(/^\s*\{start_of_repeat:\s*(\d+)\}\s*$/, 'Repetir ×$1').replace(/^\s*\{end_of_repeat\}\s*$/, 'Fin de repetición')}</Text> :
           <MovableChordLine line={line} base={base} generation={moveGeneration} moving={moving?.line === index ? moving.token : null} preview={moving?.line === index ? preview : null}
             onWord={(anchor) => { if (movingRef.current) Alert.alert('Elige la misma línea', 'El movimiento conserva la línea original del acorde.'); else setSelected(anchor); }}
             onEdit={(value) => { cancel(); setToken(value); }} onActivate={(value) => activate(value, index, true)} onSelect={(value) => activate(value, index, false)}

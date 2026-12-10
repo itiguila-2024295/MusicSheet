@@ -18,8 +18,11 @@ export interface ChordSegment {
   readonly alternative?: string;
 }
 
+export type SongMetadataField = 'time' | 'tempo' | 'year';
+export type SongMetadata = Readonly<Partial<Record<SongMetadataField, string>>>;
+
 export type ParsedChordLine =
-  | { readonly type: 'section'; readonly sectionTitle: string; readonly segments: readonly []; readonly repeatDepth?: number; readonly repeatBoundary?: { readonly type: 'start'; readonly count: number } | { readonly type: 'end' } }
+  | { readonly type: 'section'; readonly sectionTitle: string; readonly segments: readonly []; readonly repeatDepth?: number; readonly repeatBoundary?: { readonly type: 'start'; readonly count: number } | { readonly type: 'end' }; readonly metadata?: { readonly field: SongMetadataField; readonly value: string } }
   | { readonly type: 'lyric'; readonly segments: readonly ChordSegment[]; readonly repeatDepth?: number };
 
 export type ParsedLine = ParsedChordLine;

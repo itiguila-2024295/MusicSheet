@@ -9,6 +9,7 @@ import { nativePedalAvailable, subscribeToPedal } from '@/data/stage/pedal-input
 import { parseChordPro } from '@/domain/music/chordpro-parser';
 import { transposeSong } from '@/domain/music/transpose';
 import { formatKey } from '@/domain/music/notation';
+import { songMetadataLabel, splitSongMetadata } from '@/domain/music/song-metadata';
 import { pageDestination } from '@/domain/setlists/pedal';
 import { useAppStore } from '@/state/app-store';
 import { ThemeProvider } from '@/theme/ThemeProvider';
@@ -61,6 +62,8 @@ function StageContent({ error }: { error: boolean }) {
     originalKey: entry.song.originalKey, soundingKey: soundingKey ?? entry.song.originalKey,
     capoOffset: entry.item.capoOffset, notation,
   }) : { lines: [], preservedChords: [] }, [entry, notation, soundingKey]);
+  const presentation = useMemo(() => splitSongMetadata(display.lines), [display.lines]);
+  const metadata = songMetadataLabel(presentation.metadata);
   useFocusEffect(useCallback(() => {
     const subscription = AppState.addEventListener('change', (state) => setForeground(state === 'active'));
     return () => subscription.remove();
@@ -115,9 +118,12 @@ function StageContent({ error }: { error: boolean }) {
         }} onContentSizeChange={(_, height) => { page.current.content = height; }}
         onScroll={(event) => { page.current.offset = event.nativeEvent.contentOffset.y; }} scrollEventThrottle={16}>
         <Text accessibilityRole="header" className="mb-[14px] font-newsreader-semibold text-[26px] text-ink">{entry?.song.title ?? 'Cargando canción…'}</Text>
-        {entry && <Text className="mb-4 font-figtree text-[13px] text-mute">Tono {formatKey(soundingKey ?? entry.song.originalKey, notation)} · cejilla {entry.item.capoOffset}</Text>}
+        {entry && <View className="mb-4 gap-1">
+          <Text className="font-figtree text-[13px] text-mute">{[entry.song.artist, `Tono ${formatKey(soundingKey ?? entry.song.originalKey, notation)} · cejilla ${entry.item.capoOffset}`].filter(Boolean).join(' · ')}</Text>
+          {!!metadata && <Text className="font-figtree text-[13px] text-mute">{metadata}</Text>}
+        </View>}
         {entry && soundingKey && soundingKey.mode !== entry.song.originalKey.mode && <Text className="mb-3 font-figtree text-[13px] text-acc">Adaptación de modo. Revisa la melodía{display.preservedChords.length ? ` y los acordes ${display.preservedChords.join(', ')}` : ''}.</Text>}
-        {display.lines.map((line, lineIndex) => <ChordLine key={lineIndex} line={line} isStageMode zoom={zoom} />)}
+        {presentation.lines.map((line, lineIndex) => <ChordLine key={lineIndex} line={line} isStageMode zoom={zoom} />)}
       </ScrollView>}
     {!error && entry && dockVisible && <StageNavigationBar canPrevious={index > 0} nextTitle={next?.song.title ?? null} />}
   </SafeAreaView>;

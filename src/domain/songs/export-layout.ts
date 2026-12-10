@@ -1,6 +1,7 @@
 import type { ParsedChordLine } from '../music/types';
 import { chordFlowGroups, layoutChordFlow } from '../music/chord-flow';
 import { wrapLyrics } from '../music/lyric-layout';
+import { songMetadataLabel, splitSongMetadata } from '../music/song-metadata';
 import { PAGE_WIDTH, PAGE_HEIGHT, SHEET, exportRowFontSize, exportRowHeight } from './export-design';
 export { PAGE_WIDTH, PAGE_HEIGHT, SHEET, exportRowFontSize, exportRowHeight, rowChordLines, songPagesHtml, escapeHtml, exportHeaderLabel, exportFooterLabel } from './export-design';
 
@@ -42,9 +43,13 @@ export function exportRows(song: ExportSong, columns: number, fontSize = 12): Ex
   const add = (text: string, kind: ExportRow['kind'], width = columns) => wrap(text, width).forEach((line) => push({ text: line, chord: '', kind }));
   add(song.title, 'title', Math.max(1, Math.floor(columns * fontSize / exportRowFontSize('title', fontSize))));
   if (song.artist) add(song.artist, 'meta');
-  add(song.keyLabel, 'meta'); add('', 'meta');
-  const { ranges, empty } = repeatRanges(song.lines);
-  song.lines.forEach((line, lineIndex) => {
+  add(song.keyLabel, 'meta');
+  const presentation = splitSongMetadata(song.lines);
+  const details = songMetadataLabel(presentation.metadata);
+  if (details) add(details, 'meta');
+  add('', 'meta');
+  const { ranges, empty } = repeatRanges(presentation.lines);
+  presentation.lines.forEach((line, lineIndex) => {
     const active = ranges.filter((block) => block.first <= lineIndex && block.last >= lineIndex).sort((a, b) => a.depth - b.depth);
     if (line.type === 'section') {
       if (!line.repeatBoundary) {

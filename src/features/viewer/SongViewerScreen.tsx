@@ -11,6 +11,7 @@ import { getShapeKey } from '@/domain/music/capo';
 import { parseChordPro } from '@/domain/music/chordpro-parser';
 import { formatKey } from '@/domain/music/notation';
 import { transposeSong } from '@/domain/music/transpose';
+import { songMetadataLabel, splitSongMetadata } from '@/domain/music/song-metadata';
 import { ReadingSizeControls } from '@/shared/components/ReadingSizeControls';
 import { IconButton } from '@/shared/components/IconButton';
 import { ScreenState } from '@/shared/components/ScreenState';
@@ -49,6 +50,8 @@ export function SongViewerScreen() {
   const display = useMemo(() => song && key ? transposeSong(parsed.lines, {
     originalKey: song.originalKey, soundingKey: key, capoOffset: capo, notation,
   }) : { lines: [], preservedChords: [] }, [parsed, song, key, capo, notation]);
+  const presentation = useMemo(() => splitSongMetadata(display.lines), [display.lines]);
+  const metadata = songMetadataLabel(presentation.metadata);
   if (loading) return <ScreenState onLayout={onScreenLayout} loading message="Abriendo canción…" />;
   if (failed) return <ScreenState onLayout={onScreenLayout} message="No se pudo abrir la canción." onRetry={retry} />;
   if (!song || !key) return <ScreenState message="Esta canción ya no está en tu repertorio." onRetry={() => router.replace('/')} />;
@@ -96,13 +99,16 @@ export function SongViewerScreen() {
           <Heart size={18} color={theme.acc} fill={song.isFavorite ? theme.acc : 'transparent'} strokeWidth={1.8} />
         </IconButton>
       </View>
-      <Text className="mb-3 font-figtree text-[12px] text-mute">{song.artist} · {capo ? `Tocar en ${formatKey(getShapeKey(key, capo), notation)} con cejilla ${capo}` : `Tono original ${formatKey(song.originalKey, notation)}`}</Text>
+      <View className="mb-3 gap-1">
+        <Text className="font-figtree text-[12px] text-mute">{[song.artist, capo ? `Tocar en ${formatKey(getShapeKey(key, capo), notation)} con cejilla ${capo}` : `Tono original ${formatKey(song.originalKey, notation)}`].filter(Boolean).join(' · ')}</Text>
+        {!!metadata && <Text className="font-figtree text-[12px] text-mute">{metadata}</Text>}
+      </View>
       <View className="mb-3"><ActionButton label="Partituras por instrumento" secondary onPress={() => { useAppStore.getState().setAutoScrollEnabled(false); router.push({ pathname: '/scores/[songId]', params: { songId: song.id } }); }} /></View>
       {key.mode !== song.originalKey.mode && <View className="mb-3 rounded-[10px] bg-accsoft p-3" accessibilityLiveRegion="polite">
         <Text className="font-figtree text-[12px] leading-[18px] text-ink">Adaptación a {key.mode === 'minor' ? 'menor natural' : 'mayor'}. La melodía puede necesitar ajustes. La canción original se conserva.</Text>
         {display.preservedChords.length > 0 && <Text className="mt-1 font-figtree text-[12px] leading-[18px] text-mute">Estos acordes solo se transponen; revisa su armonía: {display.preservedChords.join(', ')}.</Text>}
       </View>}
-      {display.lines.map((line, index) => <ChordLine key={index} line={line} zoom={zoom} />)}
+      {presentation.lines.map((line, index) => <ChordLine key={index} line={line} zoom={zoom} />)}
     </ScrollView>
     {sharing && <SongShareModal songs={[song]} current={{ key, capo }} onClose={() => setSharing(false)} />}
   </SafeAreaView>;
