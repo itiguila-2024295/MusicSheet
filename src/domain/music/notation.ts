@@ -11,5 +11,5 @@ export function formatNote(note: string, notation: NotationSystem): string {
 
 export function formatKey(key: MusicalKey, notation: NotationSystem): string {
   const index = noteIndex(key.tonic);
-  return formatNote(spellNote(index, prefersFlats(index)), notation) + (key.mode === 'minor' ? 'm' : '');
+  return formatNote(spellNote(index, prefersFlats(index, key.mode)), notation) + (key.mode === 'minor' ? 'm' : '');
 }

@@ -34,7 +34,7 @@ function scaleNote(key: MusicalKey, degree: number): NoteName {
   if (offset === 1) return `${letter}#`;
   if (offset === 11) return `${letter}b`;
   // The app's note contract supports single accidentals, so avoid double accidentals.
-  return spellNote(desired, prefersFlats(noteIndex(key.tonic) + (key.mode === 'minor' ? 3 : 0)));
+  return spellNote(desired, prefersFlats(noteIndex(key.tonic), key.mode));
 }
 
 export interface ModeAdaptation {

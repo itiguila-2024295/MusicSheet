@@ -9,7 +9,7 @@ export function transposeSong(lines: readonly ParsedChordLine[], context: Transp
   const shape = getShapeKey(context.soundingKey, context.capoOffset);
   const shapeIndex = noteIndex(shape.tonic);
   const delta = shapeIndex - noteIndex(context.originalKey.tonic);
-  const flats = prefersFlats(shapeIndex);
+  const flats = prefersFlats(shapeIndex, shape.mode);
   const modeChanged = context.originalKey.mode !== context.soundingKey.mode;
   const preservedChords = new Set<string>();
   const note = (root: string) => formatNote(delta === 0 ? root : spellNote(noteIndex(root) + delta, flats), context.notation);

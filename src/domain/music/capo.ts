@@ -8,5 +8,5 @@ export function validateCapo(offset: number): CapoOffset {
 
 export function getShapeKey(soundingKey: MusicalKey, capoOffset: CapoOffset): MusicalKey {
   const index = pitchClass(noteIndex(soundingKey.tonic) - validateCapo(capoOffset));
-  return { tonic: spellNote(index, prefersFlats(index)), mode: soundingKey.mode };
+  return { tonic: spellNote(index, prefersFlats(index, soundingKey.mode)), mode: soundingKey.mode };
 }

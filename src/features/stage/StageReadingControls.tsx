@@ -31,7 +31,7 @@ export function StageReadingControls() {
     const target = noteIndex(key.tonic) + direction;
     // Preserve the saved spelling when stepping back to the baseline pitch.
     const tonic = noteIndex(baseline.tonic) === ((target % 12 + 12) % 12)
-      ? baseline.tonic : spellNote(target, prefersFlats(target));
+      ? baseline.tonic : spellNote(target, prefersFlats(target, key.mode));
     setKey({ ...key, tonic });
   };
   const resize = (delta: number) => {

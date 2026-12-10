@@ -36,7 +36,7 @@ describe('temporary parallel-mode adaptation', () => {
   });
   it('keeps chromatic chords, extended chords and chromatic bass intact except for ordinary transposition', () => {
     const result = render('[C]a [D7]b [F#dim]c [Cadd9]d [C/F#]e [Gsus4]f', major, { tonic: 'D', mode: 'minor' });
-    expect(result.chords).toEqual(['Dm', 'E7', 'G#dim', 'Dadd9', 'D/G#', 'Asus4']);
+    expect(result.chords).toEqual(['Dm', 'E7', 'Abdim', 'Dadd9', 'D/Ab', 'Asus4']);
     expect(result.preservedChords).toEqual(['D7', 'F#dim', 'Cadd9', 'C/F#', 'Gsus4']);
   });
   it('preserves a harmonic-minor dominant rather than pretending it belongs to natural minor', () => {
